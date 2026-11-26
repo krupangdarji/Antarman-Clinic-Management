@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project Rules
+
+- **Clinic data access:** Gate all patient, lab, prescription, and setup write operations on `public.is_clinic_staff(auth.uid())` backed by `public.user_roles`, never on bare `authenticated` or client-side checks, because the app stores private medical records.
+- **Summary queries & pagination:** Aggregate clinic summaries (`get_district_summary`, `get_month_summary`, `get_patients_by_date`, `get_patient_lookup_options`) in SQL RPCs and paginate patient lists with `.range()`, because the Data API caps direct table selects at 1,000 rows.

@@ -1,0 +1,104 @@
+{
+  "source": "code-archive",
+  "artifact": "MediTrack_version_2.0.zip (MediTrack version 2.0.accde — Microsoft Access ACE12)",
+  "capabilities": [
+    {
+      "capability": "code",
+      "source": "MS Access Forms (Main Menu, Patients, Labs subform, Prescription subform, Setup) & Reports (Patients, Patients without title, List of Patients, District-Wise Summary, Month-wise Summary, Labs subreport, Prescription subreport)",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "schema",
+      "source": "MS Access tables: Setup, Patients, Labs, Prescription; saved queries: District-wise Summary, Month-wise Summary, Patients by Date",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "records",
+      "source": "Sanitized exports from MediTrack version 2.0.accde: Setup (1), Patients (1001), Labs (4), Prescription (6)",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "auth_identities",
+      "source": "None present in source desktop Access database",
+      "outcome": "not_present_add_cloud_auth",
+      "status": "pending",
+      "next_action": "Grant clinic admin role to the owner's email address once provided"
+    },
+    {
+      "capability": "authorization",
+      "source": "Single-clinic desktop Access app (no role table in source)",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "None (verified non-staff blocked and staff allowed via RLS)"
+    },
+    {
+      "capability": "uploaded_file_bytes",
+      "source": "Setup.Logo attachment (doctor.jpg, JPEG)",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "external_providers",
+      "source": "None detected",
+      "outcome": "none",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "public_endpoints",
+      "source": "None detected",
+      "outcome": "none",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "callbacks",
+      "source": "None detected",
+      "outcome": "none",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "webhooks",
+      "source": "None detected",
+      "outcome": "none",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "schedules",
+      "source": "None detected",
+      "outcome": "none",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "secrets",
+      "source": "None required beyond managed Lovable Cloud configuration",
+      "outcome": "none",
+      "status": "verified",
+      "next_action": "None"
+    },
+    {
+      "capability": "cutover",
+      "source": "Desktop MS Access .accde to Lovable web app",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Publish app and review clinic setup and printed reports"
+    },
+    {
+      "capability": "verification",
+      "source": "Build, schema/data counts, CRUD flow, reports, print layouts",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "None"
+    }
+  ]
+}
