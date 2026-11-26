@@ -34,3 +34,5 @@ use the editor.
 - **Clinic data access:** Gate all patient, lab, prescription, and setup write operations on `public.is_clinic_staff(auth.uid())` backed by `public.user_roles`, never on bare `authenticated` or client-side checks, because the app stores private medical records.
 - **Summary queries & pagination:** Aggregate clinic summaries (`get_district_summary`, `get_month_summary`, `get_patients_by_date`, `get_patient_lookup_options`) in SQL RPCs and paginate patient lists with `.range()`, because the Data API caps direct table selects at 1,000 rows.
 - **Clinic settings reads:** Full setup reads require the database staff predicate; public branding uses only the fixed-row, explicitly projected `get_clinic_branding` RPC, so sign-in branding does not expose the settings table.
+- **Dashboard follow-ups:** Store the optional follow-up date on patients and aggregate via the staff-only `get_followup_summary` RPC using the viewer's local calendar date, so counts are not truncated by row limits.
+- **Dashboard privacy:** Keep masking state in memory and reset it on staff identity changes, so diagnosis visibility is not persisted between sessions.

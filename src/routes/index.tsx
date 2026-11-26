@@ -1,7 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Users, UserPlus, FileBarChart2, Settings, MapPin, Phone, ArrowRight } from "lucide-react";
+import { Users, UserPlus, FileBarChart2, Settings, MapPin, Phone, ArrowRight, Search, Eye, EyeOff, WifiOff, AlertTriangle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+import { dashboardDiagnosis, DEFAULT_PRIVACY_MODE, fetchFollowupSummary, localDateKey } from "@/lib/dashboard";
 import { ClinicShell } from "@/components/clinic-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
@@ -34,20 +38,41 @@ export const Route = createFileRoute("/")({
 
 function MainMenuPage() {
   const { user, isStaff } = useAuth();
+  const [privacyMode, setPrivacyMode] = useState(DEFAULT_PRIVACY_MODE);
+  const [offline, setOffline] = useState(false);
+  const [today, setToday] = useState(localDateKey());
 
-  const { data: setup } = useQuery({
+  useEffect(() => setPrivacyMode(DEFAULT_PRIVACY_MODE), [user?.id, isStaff]);
+  useEffect(() => {
+    const updateConnection = () => setOffline(!navigator.onLine);
+    const updateDate = () => setToday(localDateKey());
+    updateConnection();
+    updateDate();
+    window.addEventListener("online", updateConnection);
+    window.addEventListener("offline", updateConnection);
+    window.addEventListener("focus", updateDate);
+    const timer = window.setInterval(updateDate, 60_000);
+    return () => {
+      window.removeEventListener("online", updateConnection);
+      window.removeEventListener("offline", updateConnection);
+      window.removeEventListener("focus", updateDate);
+      window.clearInterval(timer);
+    };
+  }, []);
+
+  const setupQuery = useQuery({
     queryKey: ["clinic-setup", user?.id, isStaff],
     queryFn: fetchClinicSetup,
   });
 
-  const { data: districtSummary = [] } = useQuery({
-    queryKey: ["district-summary"],
+  const summaryQuery = useQuery({
+    queryKey: ["district-summary", user?.id],
     queryFn: fetchDistrictSummary,
     enabled: isStaff,
   });
 
-  const { data: recentPatients = [] } = useQuery({
-    queryKey: ["recent-patients"],
+  const recentQuery = useQuery({
+    queryKey: ["recent-patients", user?.id],
     enabled: isStaff,
     queryFn: async () => {
       const { data, error } = await supabase
@@ -60,24 +85,58 @@ function MainMenuPage() {
     },
   });
 
+  const followupQuery = useQuery({
+    queryKey: ["followup-summary", user?.id, today],
+    queryFn: () => fetchFollowupSummary(today),
+    enabled: isStaff,
+  });
+  const setup = setupQuery.data;
+  const districtSummary = summaryQuery.data ?? [];
+  const recentPatients = recentQuery.data ?? [];
+  const queries = [setupQuery, summaryQuery, recentQuery, followupQuery];
+  const hasError = queries.some((query) => query.isError);
+  const retrying = queries.some((query) => query.isFetching);
+  const retry = () => { queries.forEach((query) => { void query.refetch(); }); };
+  const metricValue = (query: { isPending: boolean; isError: boolean }, value: number) =>
+    query.isPending ? <Skeleton className="mt-2 h-7 w-16" aria-label="Loading count" /> :
+    query.isError ? <span aria-label="Count unavailable">—</span> : value.toLocaleString();
   const totalPatients = districtSummary.reduce((sum, r) => sum + r.total_count, 0);
-  const maleCount = districtSummary.reduce((sum, r) => sum + r.male_count, 0);
-  const femaleCount = districtSummary.reduce((sum, r) => sum + r.female_count, 0);
 
   return (
     <ClinicShell
       title="Main Menu"
-      subtitle="Clinic patient records, lab investigations, prescriptions, and summary reports."
+      subtitle="Psychiatry outpatient care and follow-ups."
       actions={
+        <>
         <Button asChild>
           <Link to="/patients/new">
             <UserPlus className="mr-2 h-4 w-4" />
             New Patient
           </Link>
         </Button>
+        <Button asChild variant="outline">
+          <Link to="/patients">
+            <Search className="mr-2 h-4 w-4" />
+            Search / Follow-up Visit
+          </Link>
+        </Button>
+        </>
       }
     >
       <div className="space-y-8">
+        {(offline || hasError) && (
+          <Alert variant="destructive">
+            {offline ? <WifiOff className="h-4 w-4" /> : <AlertTriangle className="h-4 w-4" />}
+            <AlertTitle>{offline ? "You’re offline" : "Unable to load clinic data"}</AlertTitle>
+            <AlertDescription>
+              <p>{offline ? "Reconnect to load current patient records and follow-up totals." : "Check your connection and try again. Some records or totals may be unavailable."}</p>
+              <Button variant="outline" size="sm" className="mt-3" disabled={offline || retrying} onClick={retry}>
+                <RefreshCw className={`mr-2 h-4 w-4 ${retrying ? "animate-spin" : ""}`} />
+                Retry
+              </Button>
+            </AlertDescription>
+          </Alert>
+        )}
         {/* Clinic identity band */}
         <section className="flex flex-col gap-5 rounded-lg border bg-card p-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-4">
@@ -90,7 +149,7 @@ function MainMenuPage() {
             )}
             <div>
               <h2 className="font-serif text-xl font-semibold text-foreground">
-                {setup?.page_title || "Clinic Profile"}
+                {setupQuery.isPending ? <Skeleton className="h-6 w-40" aria-label="Loading clinic profile" /> : setup?.page_title || "Clinic Profile"}
               </h2>
               {setup?.page_subtitle && (
                 <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">
@@ -120,25 +179,25 @@ function MainMenuPage() {
           <div className="rounded-lg border bg-card p-4">
             <div className="text-xs font-medium text-muted-foreground">Total Patients</div>
             <div className="mt-1 font-mono text-2xl font-semibold text-foreground">
-              {totalPatients.toLocaleString()}
+              {metricValue(summaryQuery, totalPatients)}
             </div>
           </div>
           <div className="rounded-lg border bg-card p-4">
-            <div className="text-xs font-medium text-muted-foreground">Male Patients</div>
+            <div className="text-xs font-medium text-muted-foreground">Follow-ups Due Today</div>
             <div className="mt-1 font-mono text-2xl font-semibold text-foreground">
-              {maleCount.toLocaleString()}
+              {metricValue(followupQuery, followupQuery.data?.dueToday ?? 0)}
             </div>
           </div>
           <div className="rounded-lg border bg-card p-4">
-            <div className="text-xs font-medium text-muted-foreground">Female Patients</div>
+            <div className="text-xs font-medium text-muted-foreground">Overdue Follow-ups</div>
             <div className="mt-1 font-mono text-2xl font-semibold text-foreground">
-              {femaleCount.toLocaleString()}
+              {metricValue(followupQuery, followupQuery.data?.overdue ?? 0)}
             </div>
           </div>
           <div className="rounded-lg border bg-card p-4">
             <div className="text-xs font-medium text-muted-foreground">Districts Covered</div>
             <div className="mt-1 font-mono text-2xl font-semibold text-foreground">
-              {districtSummary.length}
+              {metricValue(summaryQuery, districtSummary.length)}
             </div>
           </div>
         </section>
@@ -215,13 +274,19 @@ function MainMenuPage() {
 
         {/* Recent Patients */}
         <section>
-          <div className="mb-3 flex items-center justify-between">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
               Latest Patient Records
             </h2>
-            <Link to="/patients" className="text-sm font-medium text-primary hover:underline">
-              View all {totalPatients.toLocaleString()}
-            </Link>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button variant="outline" size="sm" aria-pressed={privacyMode} onClick={() => setPrivacyMode((value) => !value)}>
+                {privacyMode ? <EyeOff className="mr-2 h-4 w-4" /> : <Eye className="mr-2 h-4 w-4" />}
+                Privacy Mode: {privacyMode ? "On" : "Off"}
+              </Button>
+              <Link to="/patients" className="text-sm font-medium text-primary hover:underline">
+                View all{!summaryQuery.isPending && !summaryQuery.isError ? ` ${totalPatients.toLocaleString()}` : ""}
+              </Link>
+            </div>
           </div>
           <div className="overflow-x-auto rounded-lg border bg-card">
             <table className="w-full text-left text-sm">
@@ -235,7 +300,13 @@ function MainMenuPage() {
                 </tr>
               </thead>
               <tbody className="divide-y">
-                {recentPatients.map((p) => (
+                {recentQuery.isPending ? (
+                  <tr><td colSpan={5} className="px-4 py-5"><span role="status" className="text-muted-foreground">Loading patient records…</span><Skeleton className="mt-3 h-5 w-full" /></td></tr>
+                ) : recentQuery.isError ? (
+                  <tr><td colSpan={5} className="px-4 py-5 text-muted-foreground">Patient records could not be loaded.</td></tr>
+                ) : recentPatients.length === 0 ? (
+                  <tr><td colSpan={5} className="px-4 py-5 text-muted-foreground">No patient records yet.</td></tr>
+                ) : recentPatients.map((p) => (
                   <tr key={p.id} className="hover:bg-muted/40">
                     <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">#{p.id}</td>
                     <td className="px-4 py-2.5 font-mono text-xs">{formatDisplayDate(p.visit_date)}</td>
@@ -250,7 +321,7 @@ function MainMenuPage() {
                     </td>
                     <td className="px-4 py-2.5 text-muted-foreground">{p.district || "—"}</td>
                     <td className="px-4 py-2.5 text-muted-foreground">
-                      {p.primary_diagnosis || "—"}
+                      {dashboardDiagnosis(p.primary_diagnosis, privacyMode)}
                     </td>
                   </tr>
                 ))}

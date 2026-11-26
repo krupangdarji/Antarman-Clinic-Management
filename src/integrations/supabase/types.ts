@@ -93,6 +93,7 @@ export type Database = {
           gender: string
           id: number
           marital_status: string
+          next_followup_date: string | null
           occupation: string
           patient_name: string
           primary_diagnosis: string
@@ -110,6 +111,7 @@ export type Database = {
           gender?: string
           id?: number
           marital_status?: string
+          next_followup_date?: string | null
           occupation?: string
           patient_name: string
           primary_diagnosis?: string
@@ -127,6 +129,7 @@ export type Database = {
           gender?: string
           id?: number
           marital_status?: string
+          next_followup_date?: string | null
           occupation?: string
           patient_name?: string
           primary_diagnosis?: string
@@ -218,6 +221,13 @@ export type Database = {
           male_count: number
           other_count: number
           total_count: number
+        }[]
+      }
+      get_followup_summary: {
+        Args: { target_date: string }
+        Returns: {
+          due_today: number
+          overdue: number
         }[]
       }
       get_month_summary: {

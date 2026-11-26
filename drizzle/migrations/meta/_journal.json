@@ -15,6 +15,13 @@
       "when": 1795676186662,
       "tag": "0001_restrict_clinic_setup_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795676768403,
+      "tag": "0002_patient_followup_dashboard",
+      "breakpoints": true
     }
   ]
 }
