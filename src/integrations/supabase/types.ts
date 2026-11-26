@@ -200,6 +200,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      get_clinic_branding: {
+        Args: never
+        Returns: {
+          address: string
+          appointment_no: string
+          logo_url: string
+          page_subtitle: string
+          page_title: string
+        }[]
+      }
       get_district_summary: {
         Args: never
         Returns: {

@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { useAuth } from "@/lib/auth-context";
-import { fetchClinicSetup } from "@/lib/clinic-queries";
+import { fetchClinicBranding } from "@/lib/clinic-queries";
 
 export const Route = createFileRoute("/login")({
   head: () => ({
@@ -38,8 +38,8 @@ function LoginPage() {
   const [notice, setNotice] = useState<string | null>(null);
 
   const { data: setup } = useQuery({
-    queryKey: ["clinic-setup"],
-    queryFn: fetchClinicSetup,
+    queryKey: ["clinic-branding"],
+    queryFn: fetchClinicBranding,
     staleTime: 60_000,
   });
 

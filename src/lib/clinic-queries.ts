@@ -49,6 +49,14 @@ export const MONTH_NAMES = [
 ] as const;
 
 export async function fetchClinicSetup(): Promise<ClinicSetupRow | null> {
+  const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
+  if (!sessionData.session) return null;
+  const { data: isStaff, error: accessError } = await supabase.rpc("is_clinic_staff", {
+    _user_id: sessionData.session.user.id,
+  });
+  if (accessError) throw accessError;
+  if (!isStaff) return null;
   const { data, error } = await supabase
     .from("clinic_setup")
     .select("*")
@@ -56,6 +64,12 @@ export async function fetchClinicSetup(): Promise<ClinicSetupRow | null> {
     .maybeSingle();
   if (error) throw error;
   return data;
+}
+
+export async function fetchClinicBranding() {
+  const { data, error } = await supabase.rpc("get_clinic_branding");
+  if (error) throw error;
+  return data?.[0] ?? null;
 }
 
 export async function fetchDistrictSummary(): Promise<DistrictSummaryRow[]> {

@@ -75,6 +75,7 @@ function ClinicSetupPage() {
       return;
     }
     await queryClient.invalidateQueries({ queryKey: ["clinic-setup"] });
+    await queryClient.invalidateQueries({ queryKey: ["clinic-branding"] });
     toast.success("Clinic setup saved.");
   }
 
