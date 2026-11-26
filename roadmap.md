@@ -1,4 +1,5 @@
 # Tasks
+- [x] Add 2-1-1, 0-1-0, 0-0-2, and 1/2-0-0 dosing options, persistence, and Gujarati instructions.
 - [x] Generate a clean A4 prescription PDF and confidential WhatsApp message.
 - [x] Add prescription-page and latest-patient WhatsApp and print actions.
 - [x] Link both follow-up metrics to the patients list.

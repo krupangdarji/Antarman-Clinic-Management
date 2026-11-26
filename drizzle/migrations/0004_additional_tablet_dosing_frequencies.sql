@@ -1,0 +1,2 @@
+ALTER TABLE public.prescriptions DROP CONSTRAINT prescriptions_frequency_check;
+ALTER TABLE public.prescriptions ADD CONSTRAINT prescriptions_frequency_check CHECK (dosing_frequency IN ('','1-0-0','0-0-1','1-0-1','1-1-1','0-0-1/2','SOS','2-1-1','0-1-0','0-0-2','1/2-0-0'));

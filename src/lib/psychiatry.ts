@@ -3,7 +3,7 @@ import { z } from "zod";
 export const INFORMANT_RELATIONS = ["Spouse", "Parent", "Child", "Sibling", "Other Relative", "Self"] as const;
 export const HISTORY_RELIABILITY = ["Good", "Fair", "Poor"] as const;
 export const RISK_FLAGS = ["None", "Suicidal Ideation", "Self-Harm", "Aggression/Violence", "Catatonia"] as const;
-export const FREQUENCIES = ["1-0-0", "0-0-1", "1-0-1", "1-1-1", "0-0-1/2", "SOS"] as const;
+export const FREQUENCIES = ["1-0-0", "0-0-1", "1-0-1", "1-1-1", "0-0-1/2", "2-1-1", "0-1-0", "0-0-2", "1/2-0-0", "SOS"] as const;
 export const MEAL_TIMINGS = ["Before Food", "After Food", "At Bedtime"] as const;
 export const MSE_OPTIONS: Record<string, readonly string[]> = {
   "Appearance & Behavior": ["Well-groomed", "Dishevelled", "Cooperative", "Uncooperative", "Agitated", "Withdrawn"],
@@ -47,6 +47,10 @@ export function gujaratiDosingInstructions(frequency: string, timing: string): s
     "1-0-1": ["સવારે ૧ ગોળી", "રાત્રે ૧ ગોળી"],
     "1-1-1": ["સવારે ૧ ગોળી", "બપોરે ૧ ગોળી", "રાત્રે ૧ ગોળી"],
     "0-0-1/2": ["રાત્રે અડધી ગોળી"],
+    "2-1-1": ["સવારે ૨ ગોળી", "બપોરે ૧ ગોળી", "રાત્રે ૧ ગોળી"],
+    "0-1-0": ["બપોરે ૧ ગોળી"],
+    "0-0-2": ["રાત્રે ૨ ગોળી"],
+    "1/2-0-0": ["સવારે અડધી ગોળી"],
   };
   const doses = schedule[frequency];
   if (!doses) return "";

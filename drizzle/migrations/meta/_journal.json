@@ -29,6 +29,13 @@
       "when": 1795677606648,
       "tag": "0003_structured_psychiatry_consultations",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795678308304,
+      "tag": "0004_additional_tablet_dosing_frequencies",
+      "breakpoints": true
     }
   ]
 }

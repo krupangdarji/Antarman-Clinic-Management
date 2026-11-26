@@ -1,7 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { DIAGNOSES, RISK_FLAGS, hasClinicalRisk, gujaratiDosingInstructions, followupOffset, parseMse } from "@/lib/psychiatry";
+import { DIAGNOSES, FREQUENCIES, RISK_FLAGS, hasClinicalRisk, gujaratiDosingInstructions, followupOffset, parseMse } from "@/lib/psychiatry";
 
 describe("Psychiatry consultation rules", () => {
+  it("supports 2-1-1 with two morning tablets and one at noon and night", () => {
+    expect(FREQUENCIES).toContain("2-1-1");
+    expect(gujaratiDosingInstructions("2-1-1", "After Food")).toBe("સવારે ૨ ગોળી જમ્યા પછી, બપોરે ૧ ગોળી જમ્યા પછી, રાત્રે ૧ ગોળી જમ્યા પછી");
+  });
+  it("supports 0-1-0 with one tablet at noon only", () => {
+    expect(FREQUENCIES).toContain("0-1-0");
+    expect(gujaratiDosingInstructions("0-1-0", "Before Food")).toBe("બપોરે ૧ ગોળી જમ્યા પહેલાં");
+  });
+  it("supports 0-0-2 with two tablets at night only", () => {
+    expect(FREQUENCIES).toContain("0-0-2");
+    expect(gujaratiDosingInstructions("0-0-2", "At Bedtime")).toBe("રાત્રે ૨ ગોળી — સૂવાના સમયે");
+  });
+  it("supports 1/2-0-0 with half a tablet in the morning only", () => {
+    expect(FREQUENCIES).toContain("1/2-0-0");
+    expect(gujaratiDosingInstructions("1/2-0-0", "After Food")).toBe("સવારે અડધી ગોળી જમ્યા પછી");
+  });
   it("flags every listed risk other than None", () => {
     expect(hasClinicalRisk("None")).toBe(false);
     for (const flag of RISK_FLAGS.slice(1)) expect(hasClinicalRisk(flag)).toBe(true);
