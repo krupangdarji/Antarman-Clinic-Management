@@ -57,13 +57,13 @@ export const Route = createFileRoute("/reports")({
 });
 
 function ReportsPage() {
-  const { isStaff } = useAuth();
+  const { user, isStaff } = useAuth();
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [districtFilter, setDistrictFilter] = useState("all");
 
   const { data: setup } = useQuery({
-    queryKey: ["clinic-setup"],
+    queryKey: ["clinic-setup", user?.id, isStaff],
     queryFn: fetchClinicSetup,
   });
 

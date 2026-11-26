@@ -41,7 +41,7 @@ export function ClinicShell({
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   const { data: setup } = useQuery({
-    queryKey: ["clinic-setup"],
+    queryKey: ["clinic-setup", user?.id, isStaff],
     queryFn: fetchClinicSetup,
     staleTime: 60_000,
   });

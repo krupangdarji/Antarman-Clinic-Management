@@ -4,6 +4,7 @@ import { ArrowLeft, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ClinicShell } from "@/components/clinic-shell";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth-context";
 import {
   fetchClinicSetup,
   formatDisplayDate,
@@ -30,13 +31,14 @@ export const Route = createFileRoute("/patients/$patientId/print")({
 });
 
 function PatientPrintPage() {
+  const { user, isStaff } = useAuth();
   const { patientId } = Route.useParams();
   const { header } = Route.useSearch();
   const idNum = Number(patientId);
   const showHeader = header === "with";
 
   const { data: setup } = useQuery({
-    queryKey: ["clinic-setup"],
+    queryKey: ["clinic-setup", user?.id, isStaff],
     queryFn: fetchClinicSetup,
   });
 

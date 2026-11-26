@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ClinicShell } from "@/components/clinic-shell";
 import { supabase } from "@/integrations/supabase/client";
 import { fetchClinicSetup } from "@/lib/clinic-queries";
+import { useAuth } from "@/lib/auth-context";
 
 export const Route = createFileRoute("/setup")({
   head: () => ({
@@ -26,9 +27,10 @@ export const Route = createFileRoute("/setup")({
 });
 
 function ClinicSetupPage() {
+  const { user, isStaff } = useAuth();
   const queryClient = useQueryClient();
   const { data: setup, isLoading } = useQuery({
-    queryKey: ["clinic-setup"],
+    queryKey: ["clinic-setup", user?.id, isStaff],
     queryFn: fetchClinicSetup,
   });
 

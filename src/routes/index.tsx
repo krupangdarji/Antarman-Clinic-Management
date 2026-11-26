@@ -33,10 +33,10 @@ export const Route = createFileRoute("/")({
 });
 
 function MainMenuPage() {
-  const { isStaff } = useAuth();
+  const { user, isStaff } = useAuth();
 
   const { data: setup } = useQuery({
-    queryKey: ["clinic-setup"],
+    queryKey: ["clinic-setup", user?.id, isStaff],
     queryFn: fetchClinicSetup,
   });
 
