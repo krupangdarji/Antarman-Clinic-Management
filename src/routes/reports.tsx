@@ -23,6 +23,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ClinicShell } from "@/components/clinic-shell";
+import { TodayFollowupsButton } from "@/components/today-followups-button";
+import { PatientRiskAlert } from "@/components/patient-risk-alert";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import {
@@ -142,10 +144,13 @@ function ReportsPage() {
       title="Reports & Summaries"
       subtitle="Clinic summaries and printable rosters migrated from MediTrack 2.0."
       actions={
+        <>
+        <TodayFollowupsButton />
         <Button type="button" variant="outline" size="sm" onClick={() => window.print()}>
           <Printer className="mr-1.5 h-4 w-4" />
           Print Active Report
         </Button>
+        </>
       }
     >
       {/* Print-only clinic header */}
@@ -429,6 +434,7 @@ function ReportsPage() {
                         >
                           {p.patient_name}
                         </Link>
+                        <PatientRiskAlert flag={p.risk_flag} compact />
                       </td>
                       <td className="px-3 py-2 font-mono text-xs">{p.age ?? "—"}</td>
                       <td className="px-3 py-2">{p.gender || "—"}</td>

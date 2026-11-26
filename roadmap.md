@@ -1,6 +1,11 @@
 # Tasks
-- [x] Mask dashboard diagnoses by default with Privacy Mode.
-- [x] Replace gender metrics with date-based follow-up counts.
-- [x] Add dashboard loading, offline/error alerts, and quick patient search.
-- [x] Check selected #1003 → #1 text edit: database-driven ID, left unchanged and explained in chat.
-- [x] Verify dashboard with temporary staff records; remove verification data and run tests.
+- [x] Generate a clean A4 prescription PDF and confidential WhatsApp message.
+- [x] Add prescription-page and latest-patient WhatsApp and print actions.
+- [x] Link both follow-up metrics to the patients list.
+- [x] Test phone normalization, confidentiality, PDF generation, and sharing fallbacks.
+- [x] Add informant and nominated representative fields.
+- [x] Add ICD diagnosis picker, structured MSE, and patient-wide risk warnings.
+- [x] Add follow-up scheduling and today's reminder export/message list.
+- [x] Add Gujarati dosing instructions and black-and-white A4 prescription credentials/signature.
+- [x] Add encrypted 3-second offline draft autosave, restore, and clear-on-save.
+- [ ] Populate NMC/GMC registration number — awaiting the user's number; editable in Clinic Setup.

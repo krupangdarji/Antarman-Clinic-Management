@@ -33,6 +33,7 @@
   --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Source Serif 4", ui-serif, Georgia, serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-gujarati: "Noto Sans Gujarati", ui-sans-serif, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -56,6 +57,8 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-foreground: var(--whatsapp-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -76,6 +79,10 @@
 }
 
 :root {
+  --whatsapp: oklch(0.46 0.13 150);
+  --whatsapp-foreground: oklch(1 0 0);
+  --document-background: oklch(1 0 0);
+  --document-foreground: oklch(0.195 0.024 225);
   --radius: 0.5rem;
   --background: oklch(0.982 0.005 210);
   --foreground: oklch(0.195 0.024 225);
@@ -112,6 +119,8 @@
 }
 
 .dark {
+  --whatsapp: oklch(0.7 0.16 150);
+  --whatsapp-foreground: oklch(0.18 0.03 150);
   color-scheme: dark;
   --background: oklch(0.129 0.042 264.695);
   --foreground: oklch(0.984 0.003 247.858);
@@ -160,7 +169,35 @@
   }
 }
 
+.pdf-staging {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 794px;
+  pointer-events: none;
+}
+
+.pdf-capture {
+  --card: var(--document-background);
+  --foreground: var(--document-foreground);
+  --muted-foreground: oklch(0.35 0 0);
+  --primary: var(--document-foreground);
+  --destructive: var(--document-foreground);
+  --border: oklch(0.7 0 0);
+  width: 794px !important;
+  max-width: none !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: var(--document-background);
+  color: var(--document-foreground);
+  overflow-wrap: anywhere;
+}
+
 @media print {
+  @page { size: A4 portrait; margin: 12mm; }
+  .pdf-staging { display: none !important; }
   .no-print {
     display: none !important;
   }
@@ -169,12 +206,18 @@
     color: oklch(0.15 0 0) !important;
   }
   .print-sheet {
+    filter: grayscale(1);
+    --foreground: var(--document-foreground);
+    --primary: var(--document-foreground);
+    --destructive: var(--document-foreground);
+    --muted-foreground: oklch(0.35 0 0);
     box-shadow: none !important;
     border: none !important;
     margin: 0 !important;
     padding: 0 !important;
     max-width: none !important;
   }
+  .print-sheet tr, .print-sheet [data-pdf-keep], .print-sheet h2, .print-sheet h3 { break-inside: avoid; }
   .letterhead-spacer {
     height: 150px;
   }

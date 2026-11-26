@@ -18,33 +18,39 @@ export type Database = {
         Row: {
           address: string
           appointment_no: string
+          doctor_qualification: string
           facebook: string
           id: number
           logo_url: string
           page_subtitle: string
           page_title: string
+          registration_number: string
           twitter: string
           updated_at: string
         }
         Insert: {
           address?: string
           appointment_no?: string
+          doctor_qualification?: string
           facebook?: string
           id?: number
           logo_url?: string
           page_subtitle?: string
           page_title?: string
+          registration_number?: string
           twitter?: string
           updated_at?: string
         }
         Update: {
           address?: string
           appointment_no?: string
+          doctor_qualification?: string
           facebook?: string
           id?: number
           logo_url?: string
           page_subtitle?: string
           page_title?: string
+          registration_number?: string
           twitter?: string
           updated_at?: string
         }
@@ -91,12 +97,19 @@ export type Database = {
           created_at: string
           district: string
           gender: string
+          history_reliability: string
           id: number
+          informant_name: string
+          informant_phone: string
+          informant_relation: string
           marital_status: string
+          mental_status_exam: Json
           next_followup_date: string | null
+          nominated_representative: string
           occupation: string
           patient_name: string
           primary_diagnosis: string
+          risk_flag: string
           secondary_diagnosis: string
           updated_at: string
           visit_date: string
@@ -109,12 +122,19 @@ export type Database = {
           created_at?: string
           district?: string
           gender?: string
+          history_reliability?: string
           id?: number
+          informant_name?: string
+          informant_phone?: string
+          informant_relation?: string
           marital_status?: string
+          mental_status_exam?: Json
           next_followup_date?: string | null
+          nominated_representative?: string
           occupation?: string
           patient_name: string
           primary_diagnosis?: string
+          risk_flag?: string
           secondary_diagnosis?: string
           updated_at?: string
           visit_date?: string
@@ -127,12 +147,19 @@ export type Database = {
           created_at?: string
           district?: string
           gender?: string
+          history_reliability?: string
           id?: number
+          informant_name?: string
+          informant_phone?: string
+          informant_relation?: string
           marital_status?: string
+          mental_status_exam?: Json
           next_followup_date?: string | null
+          nominated_representative?: string
           occupation?: string
           patient_name?: string
           primary_diagnosis?: string
+          risk_flag?: string
           secondary_diagnosis?: string
           updated_at?: string
           visit_date?: string
@@ -143,27 +170,33 @@ export type Database = {
         Row: {
           created_at: string
           dosage: string
+          dosing_frequency: string
           duration: string
           grammage: string
           id: string
+          meal_timing: string
           patient_id: number
           prescription: string
         }
         Insert: {
           created_at?: string
           dosage?: string
+          dosing_frequency?: string
           duration?: string
           grammage?: string
           id?: string
+          meal_timing?: string
           patient_id: number
           prescription: string
         }
         Update: {
           created_at?: string
           dosage?: string
+          dosing_frequency?: string
           duration?: string
           grammage?: string
           id?: string
+          meal_timing?: string
           patient_id?: number
           prescription?: string
         }

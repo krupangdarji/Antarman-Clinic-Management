@@ -36,3 +36,8 @@ use the editor.
 - **Clinic settings reads:** Full setup reads require the database staff predicate; public branding uses only the fixed-row, explicitly projected `get_clinic_branding` RPC, so sign-in branding does not expose the settings table.
 - **Dashboard follow-ups:** Store the optional follow-up date on patients and aggregate via the staff-only `get_followup_summary` RPC using the viewer's local calendar date, so counts are not truncated by row limits.
 - **Dashboard privacy:** Keep masking state in memory and reset it on staff identity changes, so diagnosis visibility is not persisted between sessions.
+- **Prescription sharing:** Reuse `PrintablePatientDocument` for print pages and offscreen dashboard capture; dynamically import PDF/canvas packages only inside browser actions to keep SSR safe.
+- **WhatsApp delivery:** Generate PDFs locally without uploading them, normalize Indian phone numbers before sharing, and use the native file chooser on supported mobile devices or a download plus WhatsApp link on desktop; browsers cannot target or automatically attach to WhatsApp.
+- **Consultation structure:** Store MSE findings as validated category arrays and a constrained risk flag on each patient, with warnings wherever patient headers or roster entries are rendered.
+- **Offline consultation drafts:** Encrypt staff/patient-scoped localStorage drafts every three seconds with non-extractable AES-GCM keys stored in IndexedDB; restore only after staff authorization and clear only successfully saved fields to retain pending prescription inputs.
+- **Follow-up reminders:** Page through all due-today records and send reminders individually, never broadcast a confidential roster to a patient.

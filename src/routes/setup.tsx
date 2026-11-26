@@ -36,6 +36,8 @@ function ClinicSetupPage() {
 
   const [pageTitle, setPageTitle] = useState("");
   const [pageSubtitle, setPageSubtitle] = useState("");
+  const [doctorQualification, setDoctorQualification] = useState("MD Psychiatry");
+  const [registrationNumber, setRegistrationNumber] = useState("");
   const [logoUrl, setLogoUrl] = useState("");
   const [address, setAddress] = useState("");
   const [appointmentNo, setAppointmentNo] = useState("");
@@ -47,6 +49,8 @@ function ClinicSetupPage() {
     if (!setup) return;
     setPageTitle(setup.page_title);
     setPageSubtitle(setup.page_subtitle);
+    setDoctorQualification(setup.doctor_qualification);
+    setRegistrationNumber(setup.registration_number);
     setLogoUrl(setup.logo_url);
     setAddress(setup.address);
     setAppointmentNo(setup.appointment_no);
@@ -65,6 +69,8 @@ function ClinicSetupPage() {
       id: 1,
       page_title: pageTitle.trim(),
       page_subtitle: pageSubtitle.trim(),
+      doctor_qualification: doctorQualification.trim(),
+      registration_number: registrationNumber.trim(),
       logo_url: logoUrl.trim(),
       address: address.trim(),
       appointment_no: appointmentNo.trim(),
@@ -114,6 +120,10 @@ function ClinicSetupPage() {
                 />
               </div>
 
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5"><Label htmlFor="doctor-qualification">Doctor Qualification</Label><Input id="doctor-qualification" value={doctorQualification} onChange={(e) => setDoctorQualification(e.target.value)} /></div>
+                <div className="space-y-1.5"><Label htmlFor="registration-number">NMC/GMC Registration Number</Label><Input id="registration-number" value={registrationNumber} onChange={(e) => setRegistrationNumber(e.target.value)} /></div>
+              </div>
               <div className="space-y-1.5">
                 <Label htmlFor="address">Clinic Address</Label>
                 <Textarea
@@ -188,6 +198,8 @@ function ClinicSetupPage() {
                   <div className="font-serif text-lg font-bold text-foreground">
                     {pageTitle || "Clinic Name"}
                   </div>
+                  <p className="mt-1 text-xs font-semibold">{doctorQualification}</p>
+                  {registrationNumber && <p className="text-xs">NMC/GMC Registration: {registrationNumber}</p>}
                   <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-muted-foreground">
                     {pageSubtitle || "Credentials and registration"}
                   </p>

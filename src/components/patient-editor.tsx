@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Save, Trash2, Plus, Printer, FileText, ArrowLeft } from "lucide-react";
@@ -15,6 +15,16 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/lib/auth-context";
+import { useConsultationDraft } from "@/hooks/use-consultation-draft";
+import type { ConsultationDraft } from "@/lib/consultation-draft";
+import { normalizeIndianPhone } from "@/lib/whatsapp-document";
+import { localDateKey } from "@/lib/dashboard";
+import { INFORMANT_RELATIONS, HISTORY_RELIABILITY, RISK_FLAGS, FREQUENCIES, MEAL_TIMINGS, parseMse, gujaratiDosingInstructions, followupOffset, type MentalStatusExam } from "@/lib/psychiatry";
+import { PatientRiskAlert } from "@/components/patient-risk-alert";
+import { DiagnosisPicker } from "@/components/diagnosis-picker";
+import { ClinicDatePicker } from "@/components/clinic-date-picker";
+import { MentalStatusFields } from "@/components/mental-status-fields";
 import {
   fetchLookupOptions,
   type LabRow,
@@ -23,11 +33,12 @@ import {
 } from "@/lib/clinic-queries";
 
 export function PatientEditor({ patientId }: { patientId?: number }) {
+  const { user, isStaff } = useAuth();
   const isEdit = typeof patientId === "number";
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const [visitDate, setVisitDate] = useState(() => new Date().toISOString().slice(0, 10));
+  const [visitDate, setVisitDate] = useState(localDateKey);
   const [patientName, setPatientName] = useState("");
   const [age, setAge] = useState("");
   const [gender, setGender] = useState("Male");
@@ -39,6 +50,16 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
   const [primaryDiagnosis, setPrimaryDiagnosis] = useState("");
   const [secondaryDiagnosis, setSecondaryDiagnosis] = useState("");
   const [clinicalData, setClinicalData] = useState("");
+  const [informantName, setInformantName] = useState("");
+  const [informantRelation, setInformantRelation] = useState("");
+  const [informantPhone, setInformantPhone] = useState("");
+  const [historyReliability, setHistoryReliability] = useState("");
+  const [nominatedRepresentative, setNominatedRepresentative] = useState("");
+  const [mse, setMse] = useState<MentalStatusExam>({});
+  const [riskFlag, setRiskFlag] = useState<(typeof RISK_FLAGS)[number]>("None");
+  const [nextFollowup, setNextFollowup] = useState("");
+  const [initialized, setInitialized] = useState(!isEdit);
+  const loadedPatient = useRef<number | null>(null);
   const [saving, setSaving] = useState(false);
 
   // New Lab row inputs
@@ -51,21 +72,25 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
   const [newGrammage, setNewGrammage] = useState("");
   const [newDosage, setNewDosage] = useState("");
   const [newDuration, setNewDuration] = useState("");
+  const [newFrequency, setNewFrequency] = useState("");
+  const [newMealTiming, setNewMealTiming] = useState("");
   const [addingRx, setAddingRx] = useState(false);
 
   const { data: lookups } = useQuery({
     queryKey: ["patient-lookups"],
     queryFn: fetchLookupOptions,
+    enabled: isStaff,
   });
 
   const { data: patient, isLoading: loadingPatient } = useQuery({
     queryKey: ["patient", patientId],
-    enabled: isEdit,
+    enabled: isEdit && isStaff,
     queryFn: async () => {
+      if (patientId === undefined) return null;
       const { data, error } = await supabase
         .from("patients")
         .select("*")
-        .eq("id", patientId!)
+        .eq("id", patientId)
         .maybeSingle();
       if (error) throw error;
       return data as PatientRow | null;
@@ -74,12 +99,13 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
 
   const { data: labs = [] } = useQuery({
     queryKey: ["patient-labs", patientId],
-    enabled: isEdit,
+    enabled: isEdit && isStaff,
     queryFn: async () => {
+      if (patientId === undefined) return [];
       const { data, error } = await supabase
         .from("labs")
         .select("*")
-        .eq("patient_id", patientId!)
+        .eq("patient_id", patientId)
         .order("lab", { ascending: true });
       if (error) throw error;
       return data as LabRow[];
@@ -88,12 +114,13 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
 
   const { data: prescriptions = [] } = useQuery({
     queryKey: ["patient-prescriptions", patientId],
-    enabled: isEdit,
+    enabled: isEdit && isStaff,
     queryFn: async () => {
+      if (patientId === undefined) return [];
       const { data, error } = await supabase
         .from("prescriptions")
         .select("*")
-        .eq("patient_id", patientId!)
+        .eq("patient_id", patientId)
         .order("prescription", { ascending: true });
       if (error) throw error;
       return data as PrescriptionRow[];
@@ -101,7 +128,8 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
   });
 
   useEffect(() => {
-    if (!patient) return;
+    if (!patient || loadedPatient.current === patient.id) return;
+    loadedPatient.current = patient.id;
     setVisitDate(patient.visit_date);
     setPatientName(patient.patient_name);
     setAge(patient.age != null ? String(patient.age) : "");
@@ -114,10 +142,32 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
     setPrimaryDiagnosis(patient.primary_diagnosis);
     setSecondaryDiagnosis(patient.secondary_diagnosis);
     setClinicalData(patient.clinical_data);
+    setInformantName(patient.informant_name);
+    setInformantRelation(patient.informant_relation);
+    setInformantPhone(patient.informant_phone);
+    setHistoryReliability(patient.history_reliability);
+    setNominatedRepresentative(patient.nominated_representative);
+    setMse(parseMse(patient.mental_status_exam));
+    setRiskFlag(RISK_FLAGS.find((flag) => flag === patient.risk_flag) ?? "None");
+    setNextFollowup(patient.next_followup_date ?? "");
+    setInitialized(true);
   }, [patient]);
+
+  const snapshot: ConsultationDraft = { visitDate, patientName, age, gender, maritalStatus, cellNo, district, occupation, address, primaryDiagnosis, secondaryDiagnosis, clinicalData, informantName, informantRelation, informantPhone, historyReliability, nominatedRepresentative, mse, riskFlag, nextFollowup, newRx, newGrammage, newDosage, newDuration, newFrequency, newMealTiming };
+  const draft = useConsultationDraft({ userId: isStaff ? user?.id : undefined, patientId, ready: initialized, snapshot });
+  function restoreDraft(data: ConsultationDraft) {
+    setVisitDate(data.visitDate); setPatientName(data.patientName); setAge(data.age); setGender(data.gender); setMaritalStatus(data.maritalStatus);
+    setCellNo(data.cellNo); setDistrict(data.district); setOccupation(data.occupation); setAddress(data.address);
+    setPrimaryDiagnosis(data.primaryDiagnosis); setSecondaryDiagnosis(data.secondaryDiagnosis); setClinicalData(data.clinicalData);
+    setInformantName(data.informantName); setInformantRelation(data.informantRelation); setInformantPhone(data.informantPhone);
+    setHistoryReliability(data.historyReliability); setNominatedRepresentative(data.nominatedRepresentative); setMse(data.mse); setRiskFlag(data.riskFlag); setNextFollowup(data.nextFollowup);
+    setNewRx(data.newRx); setNewGrammage(data.newGrammage); setNewDosage(data.newDosage); setNewDuration(data.newDuration); setNewFrequency(data.newFrequency); setNewMealTiming(data.newMealTiming);
+    draft.restored();
+  }
 
   async function handleSavePatient(e: FormEvent) {
     e.preventDefault();
+    if (!isStaff || !user) return;
     const cleanName = patientName.trim();
     if (!cleanName) {
       toast.error("Patient name is required.");
@@ -133,9 +183,12 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
       parsedAge = num;
     }
 
+    let normalizedInformantPhone = "";
+    try { if (informantPhone.trim()) normalizedInformantPhone = normalizeIndianPhone(informantPhone); }
+    catch { toast.error("Enter a valid Indian mobile number for the informant."); return; }
     setSaving(true);
     const payload = {
-      visit_date: visitDate || new Date().toISOString().slice(0, 10),
+      visit_date: visitDate || localDateKey(),
       patient_name: cleanName,
       age: parsedAge,
       gender,
@@ -147,10 +200,14 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
       primary_diagnosis: primaryDiagnosis.trim(),
       secondary_diagnosis: secondaryDiagnosis.trim(),
       clinical_data: clinicalData.trim(),
+      informant_name: informantName.trim(), informant_relation: informantRelation, informant_phone: normalizedInformantPhone,
+      history_reliability: historyReliability, nominated_representative: nominatedRepresentative.trim(),
+      mental_status_exam: mse, risk_flag: riskFlag, next_followup_date: nextFollowup || null,
     };
 
     if (isEdit) {
-      const { error } = await supabase.from("patients").update(payload).eq("id", patientId!);
+      if (patientId === undefined) { setSaving(false); return; }
+      const { error } = await supabase.from("patients").update(payload).eq("id", patientId);
       setSaving(false);
       if (error) {
         toast.error("Could not update patient: " + error.message);
@@ -161,6 +218,8 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
         queryClient.invalidateQueries({ queryKey: ["patients-list"] }),
         queryClient.invalidateQueries({ queryKey: ["patient-lookups"] }),
       ]);
+      draft.markSaved({ ...snapshot, newRx: "", newGrammage: "", newDosage: "", newDuration: "", newFrequency: "", newMealTiming: "" });
+      await Promise.all([queryClient.invalidateQueries({ queryKey: ["recent-patients"] }), queryClient.invalidateQueries({ queryKey: ["followup-summary"] }), queryClient.invalidateQueries({ queryKey: ["report-patient-roster"] }), queryClient.invalidateQueries({ queryKey: ["today-followups"] })]);
       toast.success("Patient record updated.");
     } else {
       const { data, error } = await supabase.from("patients").insert(payload).select("id").single();
@@ -175,28 +234,32 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
         queryClient.invalidateQueries({ queryKey: ["district-summary"] }),
       ]);
       toast.success(`Patient #${data.id} created.`);
+      draft.markSaved();
+      await Promise.all([queryClient.invalidateQueries({ queryKey: ["recent-patients"] }), queryClient.invalidateQueries({ queryKey: ["followup-summary"] }), queryClient.invalidateQueries({ queryKey: ["today-followups"] })]);
       void navigate({ to: "/patients/$patientId", params: { patientId: String(data.id) } });
     }
   }
 
   async function handleDeletePatient() {
-    if (!isEdit) return;
+    if (patientId === undefined || !isStaff) return;
     if (!window.confirm(`Delete patient #${patientId} (${patientName}) and all their labs & prescriptions?`)) {
       return;
     }
-    const { error } = await supabase.from("patients").delete().eq("id", patientId!);
+    const { error } = await supabase.from("patients").delete().eq("id", patientId);
     if (error) {
       toast.error("Could not delete patient: " + error.message);
       return;
     }
     await queryClient.invalidateQueries({ queryKey: ["patients-list"] });
+    draft.discard();
+    await Promise.all([queryClient.invalidateQueries({ queryKey: ["recent-patients"] }), queryClient.invalidateQueries({ queryKey: ["followup-summary"] }), queryClient.invalidateQueries({ queryKey: ["district-summary"] }), queryClient.invalidateQueries({ queryKey: ["today-followups"] })]);
     toast.success("Patient deleted.");
     void navigate({ to: "/patients" });
   }
 
   async function handleAddLab(e: FormEvent) {
     e.preventDefault();
-    if (!isEdit) return;
+    if (patientId === undefined || !isStaff) return;
     const labName = newLab.trim();
     if (!labName) {
       toast.error("Enter a lab test name.");
@@ -204,7 +267,7 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
     }
     setAddingLab(true);
     const { error } = await supabase.from("labs").insert({
-      patient_id: patientId!,
+      patient_id: patientId,
       lab: labName,
       result: newLabResult.trim(),
     });
@@ -239,7 +302,7 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
 
   async function handleAddPrescription(e: FormEvent) {
     e.preventDefault();
-    if (!isEdit) return;
+    if (patientId === undefined || !isStaff) return;
     const medName = newRx.trim();
     if (!medName) {
       toast.error("Enter a medicine / prescription name.");
@@ -247,11 +310,13 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
     }
     setAddingRx(true);
     const { error } = await supabase.from("prescriptions").insert({
-      patient_id: patientId!,
+      patient_id: patientId,
       prescription: medName,
       grammage: newGrammage.trim(),
       dosage: newDosage.trim(),
       duration: newDuration.trim(),
+      dosing_frequency: newFrequency,
+      meal_timing: newMealTiming,
     });
     setAddingRx(false);
     if (error) {
@@ -262,7 +327,11 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
     setNewGrammage("");
     setNewDosage("");
     setNewDuration("");
+    setNewFrequency("");
+    setNewMealTiming("");
+    draft.markSaved({ newRx: "", newGrammage: "", newDosage: "", newDuration: "", newFrequency: "", newMealTiming: "" });
     await queryClient.invalidateQueries({ queryKey: ["patient-prescriptions", patientId] });
+    await queryClient.invalidateQueries({ queryKey: ["patient-share-document"] });
     toast.success("Prescription added.");
   }
 
@@ -292,6 +361,9 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
 
   return (
     <div className="space-y-6">
+      <PatientRiskAlert flag={riskFlag} />
+      {draft.recoverable && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-primary bg-accent p-4"><span className="font-medium">Restore unsaved draft</span><div className="flex gap-2"><Button type="button" onClick={() => { if (draft.recoverable) restoreDraft(draft.recoverable); }}>Restore draft</Button><Button type="button" variant="outline" onClick={draft.discard}>Discard</Button></div></div>}
+      {draft.status && <p role="status" className="text-xs text-muted-foreground">{draft.status}</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Button asChild variant="ghost" size="sm">
           <Link to="/patients">
@@ -417,6 +489,17 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
           </div>
         </div>
 
+        <fieldset className="space-y-4 border-t pt-4">
+          <legend className="font-serif text-lg font-semibold">Informant & Nominated Representative</legend>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="space-y-1.5"><Label htmlFor="informant-name">Informant Name</Label><Input id="informant-name" value={informantName} onChange={(e) => setInformantName(e.target.value)} /></div>
+            <div className="space-y-1.5"><Label>Informant Relation</Label><Select value={informantRelation || "unspecified"} onValueChange={(value) => setInformantRelation(value === "unspecified" ? "" : value)}><SelectTrigger aria-label="Informant Relation"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="unspecified">Not specified</SelectItem>{INFORMANT_RELATIONS.map((value) => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent></Select></div>
+            <div className="space-y-1.5"><Label htmlFor="informant-phone">Informant Phone</Label><Input id="informant-phone" type="tel" value={informantPhone} onChange={(e) => setInformantPhone(e.target.value)} /></div>
+            <div className="space-y-1.5"><Label>History Reliability</Label><Select value={historyReliability || "unspecified"} onValueChange={(value) => setHistoryReliability(value === "unspecified" ? "" : value)}><SelectTrigger aria-label="History Reliability"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="unspecified">Not assessed</SelectItem>{HISTORY_RELIABILITY.map((value) => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent></Select></div>
+            <div className="space-y-1.5 sm:col-span-2"><Label htmlFor="nominated-representative">Nominated Representative (MHCA 2017)</Label><Input id="nominated-representative" value={nominatedRepresentative} onChange={(e) => setNominatedRepresentative(e.target.value)} /></div>
+          </div>
+        </fieldset>
+
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="occupation">Occupation</Label>
@@ -447,21 +530,11 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="primary-dx">Primary Diagnosis</Label>
-            <Input
-              id="primary-dx"
-              value={primaryDiagnosis}
-              onChange={(e) => setPrimaryDiagnosis(e.target.value)}
-              maxLength={255}
-            />
+            <DiagnosisPicker label="Primary Diagnosis" value={primaryDiagnosis} onChange={setPrimaryDiagnosis} />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="secondary-dx">Secondary Diagnosis</Label>
-            <Input
-              id="secondary-dx"
-              value={secondaryDiagnosis}
-              onChange={(e) => setSecondaryDiagnosis(e.target.value)}
-              maxLength={255}
-            />
+            <DiagnosisPicker label="Secondary Diagnosis" value={secondaryDiagnosis} onChange={setSecondaryDiagnosis} />
           </div>
         </div>
 
@@ -476,6 +549,12 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
           />
         </div>
 
+        <MentalStatusFields value={mse} onChange={setMse} />
+        <div className="grid gap-4 sm:grid-cols-2 border-t pt-4">
+          <div className="space-y-1.5"><Label>Risk Assessment</Label><Select value={riskFlag} onValueChange={(value) => { const flag = RISK_FLAGS.find((option) => option === value); if (flag) setRiskFlag(flag); }}><SelectTrigger aria-label="Risk Assessment"><SelectValue /></SelectTrigger><SelectContent>{RISK_FLAGS.map((flag) => <SelectItem key={flag} value={flag}>{flag}</SelectItem>)}</SelectContent></Select></div>
+          <div className="space-y-2"><Label>Next Follow-up Date</Label><ClinicDatePicker label="Next Follow-up Date" value={nextFollowup} onChange={setNextFollowup} /><div className="flex flex-wrap gap-1">{([["7", "+7 days"], ["15", "+15 days"], ["1m", "+1 month"], ["2m", "+2 months"]] as const).map(([offset, label]) => <Button key={offset} type="button" variant="outline" size="sm" onClick={() => { try { setNextFollowup(followupOffset(visitDate || localDateKey(), offset)); } catch (error) { toast.error(error instanceof Error ? error.message : "Choose a visit date."); } }}>{label}</Button>)}</div></div>
+        </div>
+
         <div className="flex justify-end border-t pt-4">
           <Button type="submit" disabled={saving}>
             <Save className="mr-2 h-4 w-4" />
@@ -488,7 +567,7 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
       {isEdit ? (
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Labs Subform */}
-          <section className="rounded-lg border bg-card p-5 lg:col-span-5 space-y-4">
+          <section className="min-w-0 rounded-lg border bg-card p-5 lg:col-span-5 space-y-4">
             <h2 className="font-serif text-lg font-semibold text-foreground">
               Labs ({labs.length})
             </h2>
@@ -566,7 +645,7 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
           </section>
 
           {/* Prescription Subform */}
-          <section className="rounded-lg border bg-card p-5 lg:col-span-7 space-y-4">
+          <section className="min-w-0 rounded-lg border bg-card p-5 lg:col-span-7 space-y-4">
             <h2 className="font-serif text-lg font-semibold text-foreground">
               Prescription ({prescriptions.length})
             </h2>
@@ -595,7 +674,7 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
                         <td className="px-3 py-2 font-mono text-xs text-muted-foreground">
                           {rx.grammage || "—"}
                         </td>
-                        <td className="px-3 py-2 text-muted-foreground">{rx.dosage || "—"}</td>
+                        <td className="px-3 py-2 text-muted-foreground">{rx.dosing_frequency || rx.dosage || "—"}<div lang="gu" className="mt-1 text-xs font-gujarati">{gujaratiDosingInstructions(rx.dosing_frequency, rx.meal_timing)}</div></td>
                         <td className="px-3 py-2 text-muted-foreground">{rx.duration || "—"}</td>
                         <td className="px-2 py-1.5 text-right">
                           <Button
@@ -621,6 +700,7 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
                 value={newRx}
                 onChange={(e) => setNewRx(e.target.value)}
                 placeholder="Medicine (e.g. Tab Berica)"
+                aria-label="Medicine"
                 className="sm:col-span-4"
                 maxLength={60}
               />
@@ -628,6 +708,7 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
                 value={newGrammage}
                 onChange={(e) => setNewGrammage(e.target.value)}
                 placeholder="90 mg"
+                aria-label="Medicine strength"
                 className="sm:col-span-2"
                 maxLength={10}
               />
@@ -635,6 +716,7 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
                 value={newDosage}
                 onChange={(e) => setNewDosage(e.target.value)}
                 placeholder="twice daily"
+                aria-label="Custom dosage"
                 className="sm:col-span-3"
                 maxLength={25}
               />
@@ -642,12 +724,16 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
                 value={newDuration}
                 onChange={(e) => setNewDuration(e.target.value)}
                 placeholder="10 days"
+                aria-label="Medicine duration"
                 className="sm:col-span-2"
                 maxLength={20}
               />
-              <Button type="submit" size="sm" disabled={addingRx} className="sm:col-span-1 w-full">
+              <div className="sm:col-span-6 space-y-1.5"><Label>Tablet Dosing Frequency</Label><Select value={newFrequency || "custom"} onValueChange={(value) => setNewFrequency(value === "custom" ? "" : value)}><SelectTrigger aria-label="Tablet Dosing Frequency"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="custom">Custom dosage</SelectItem>{FREQUENCIES.map((value) => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent></Select></div>
+              <div className="sm:col-span-5 space-y-1.5"><Label>Meal Timing</Label><Select value={newMealTiming || "unspecified"} onValueChange={(value) => setNewMealTiming(value === "unspecified" ? "" : value)}><SelectTrigger aria-label="Meal Timing"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="unspecified">Not specified</SelectItem>{MEAL_TIMINGS.map((value) => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent></Select></div>
+              <Button type="submit" size="sm" aria-label="Add prescription" disabled={addingRx} className="sm:col-span-1 w-full self-end">
                 <Plus className="h-4 w-4" />
               </Button>
+              {newFrequency && <p lang="gu" className="font-gujarati sm:col-span-12 text-sm text-muted-foreground">{gujaratiDosingInstructions(newFrequency, newMealTiming)}</p>}
             </form>
           </section>
         </div>

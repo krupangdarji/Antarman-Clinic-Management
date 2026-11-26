@@ -1,0 +1,67 @@
+import { z } from "zod";
+
+export const INFORMANT_RELATIONS = ["Spouse", "Parent", "Child", "Sibling", "Other Relative", "Self"] as const;
+export const HISTORY_RELIABILITY = ["Good", "Fair", "Poor"] as const;
+export const RISK_FLAGS = ["None", "Suicidal Ideation", "Self-Harm", "Aggression/Violence", "Catatonia"] as const;
+export const FREQUENCIES = ["1-0-0", "0-0-1", "1-0-1", "1-1-1", "0-0-1/2", "SOS"] as const;
+export const MEAL_TIMINGS = ["Before Food", "After Food", "At Bedtime"] as const;
+export const MSE_OPTIONS: Record<string, readonly string[]> = {
+  "Appearance & Behavior": ["Well-groomed", "Dishevelled", "Cooperative", "Uncooperative", "Agitated", "Withdrawn"],
+  "Speech": ["Normal", "Slow", "Pressured", "Reduced", "Mute"],
+  "Mood & Affect": ["Euthymic", "Depressed", "Anxious", "Elevated", "Irritable", "Restricted", "Labile"],
+  "Thought Stream/Form/Content": ["Coherent", "Goal-directed", "Flight of ideas", "Thought blocking", "Delusions", "Obsessions", "Preoccupations"],
+  "Perception": ["No abnormality elicited", "Auditory hallucinations", "Visual hallucinations", "Illusions"],
+  "Cognition": ["Oriented", "Disoriented", "Attention intact", "Attention impaired", "Memory intact", "Memory impaired"],
+  "Insight": ["Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6"],
+  "Judgment": ["Intact", "Partially impaired", "Impaired"],
+};
+export const mseSchema = z.record(z.string(), z.array(z.string()));
+export type MentalStatusExam = z.infer<typeof mseSchema>;
+export function parseMse(value: unknown): MentalStatusExam {
+  const result = mseSchema.safeParse(value);
+  return result.success ? result.data : {};
+}
+export function hasClinicalRisk(flag: string): boolean {
+  return flag !== "None" && RISK_FLAGS.some((value) => value === flag);
+}
+
+export const DIAGNOSES = [
+  ["ICD-10", "F20", "Schizophrenia"], ["ICD-10", "F31", "Bipolar affective disorder"],
+  ["ICD-10", "F32", "Depressive episode"], ["ICD-10", "F33", "Recurrent depressive disorder"],
+  ["ICD-10", "F41", "Other anxiety disorders"], ["ICD-10", "F42", "Obsessive-compulsive disorder"],
+  ["ICD-10", "F10", "Mental and behavioural disorders due to alcohol use"],
+  ["ICD-10", "F00-F09", "Organic mental disorders, including dementia"],
+  ["ICD-10", "F70-F79", "Intellectual disability"],
+  ["ICD-11", "6A20", "Schizophrenia"], ["ICD-11", "6A60", "Bipolar type I disorder"],
+  ["ICD-11", "6A61", "Bipolar type II disorder"], ["ICD-11", "6A70", "Single episode depressive disorder"],
+  ["ICD-11", "6A71", "Recurrent depressive disorder"], ["ICD-11", "6B00", "Generalised anxiety disorder"],
+  ["ICD-11", "6B20", "Obsessive-compulsive disorder"], ["ICD-11", "6C40", "Disorders due to use of alcohol"],
+  ["ICD-11", "6D80", "Dementia due to Alzheimer disease"], ["ICD-11", "6A00", "Disorders of intellectual development"],
+] as const;
+
+export function gujaratiDosingInstructions(frequency: string, timing: string): string {
+  const meal = timing === "Before Food" ? " જમ્યા પહેલાં" : timing === "After Food" ? " જમ્યા પછી" : "";
+  if (frequency === "SOS") return `જરૂર પડે ત્યારે ડૉક્ટરની સૂચના મુજબ${meal}`;
+  const schedule: Record<string, string[]> = {
+    "1-0-0": ["સવારે ૧ ગોળી"], "0-0-1": ["રાત્રે ૧ ગોળી"],
+    "1-0-1": ["સવારે ૧ ગોળી", "રાત્રે ૧ ગોળી"],
+    "1-1-1": ["સવારે ૧ ગોળી", "બપોરે ૧ ગોળી", "રાત્રે ૧ ગોળી"],
+    "0-0-1/2": ["રાત્રે અડધી ગોળી"],
+  };
+  const doses = schedule[frequency];
+  if (!doses) return "";
+  return doses.map((dose) => dose + meal).join(", ") + (timing === "At Bedtime" ? " — સૂવાના સમયે" : "");
+}
+
+export function followupOffset(base: string, offset: "7" | "15" | "1m" | "2m"): string {
+  const [year, month, day] = base.split("-").map(Number);
+  if (!year || !month || !day) throw new Error("Choose a valid visit date first.");
+  const date = new Date(year, month - 1, day, 12);
+  if (offset.endsWith("m")) {
+    date.setDate(1);
+    date.setMonth(date.getMonth() + (offset === "1m" ? 1 : 2));
+    const lastDay = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate();
+    date.setDate(Math.min(day, lastDay));
+  } else date.setDate(date.getDate() + Number(offset));
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}

@@ -35,7 +35,7 @@ function PatientDetailRoute() {
       subtitle="Patient demographics, clinical notes, lab tests, and prescription subforms."
     >
       {Number.isInteger(parsedId) && parsedId > 0 ? (
-        <PatientEditor patientId={parsedId} />
+        <PatientEditor key={parsedId} patientId={parsedId} />
       ) : (
         <p className="text-sm text-destructive">Invalid patient ID.</p>
       )}

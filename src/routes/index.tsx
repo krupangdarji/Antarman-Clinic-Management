@@ -7,6 +7,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { dashboardDiagnosis, DEFAULT_PRIVACY_MODE, fetchFollowupSummary, localDateKey } from "@/lib/dashboard";
 import { ClinicShell } from "@/components/clinic-shell";
+import { PatientDocumentActions } from "@/components/patient-document-actions";
+import { PatientRiskAlert } from "@/components/patient-risk-alert";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import {
@@ -182,18 +184,18 @@ function MainMenuPage() {
               {metricValue(summaryQuery, totalPatients)}
             </div>
           </div>
-          <div className="rounded-lg border bg-card p-4">
+          <Link to="/patients" className="rounded-lg border bg-card p-4 transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Follow-ups Due Today">
             <div className="text-xs font-medium text-muted-foreground">Follow-ups Due Today</div>
             <div className="mt-1 font-mono text-2xl font-semibold text-foreground">
               {metricValue(followupQuery, followupQuery.data?.dueToday ?? 0)}
             </div>
-          </div>
-          <div className="rounded-lg border bg-card p-4">
+          </Link>
+          <Link to="/patients" className="rounded-lg border bg-card p-4 transition-colors hover:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="Overdue Follow-ups">
             <div className="text-xs font-medium text-muted-foreground">Overdue Follow-ups</div>
             <div className="mt-1 font-mono text-2xl font-semibold text-foreground">
               {metricValue(followupQuery, followupQuery.data?.overdue ?? 0)}
             </div>
-          </div>
+          </Link>
           <div className="rounded-lg border bg-card p-4">
             <div className="text-xs font-medium text-muted-foreground">Districts Covered</div>
             <div className="mt-1 font-mono text-2xl font-semibold text-foreground">
@@ -297,15 +299,16 @@ function MainMenuPage() {
                   <th className="px-4 py-2.5 font-medium">Patient Name</th>
                   <th className="px-4 py-2.5 font-medium">District</th>
                   <th className="px-4 py-2.5 font-medium">Primary Diagnosis</th>
+                  <th className="px-4 py-2.5 text-right font-medium">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y">
                 {recentQuery.isPending ? (
-                  <tr><td colSpan={5} className="px-4 py-5"><span role="status" className="text-muted-foreground">Loading patient records…</span><Skeleton className="mt-3 h-5 w-full" /></td></tr>
+                  <tr><td colSpan={6} className="px-4 py-5"><span role="status" className="text-muted-foreground">Loading patient records…</span><Skeleton className="mt-3 h-5 w-full" /></td></tr>
                 ) : recentQuery.isError ? (
-                  <tr><td colSpan={5} className="px-4 py-5 text-muted-foreground">Patient records could not be loaded.</td></tr>
+                  <tr><td colSpan={6} className="px-4 py-5 text-muted-foreground">Patient records could not be loaded.</td></tr>
                 ) : recentPatients.length === 0 ? (
-                  <tr><td colSpan={5} className="px-4 py-5 text-muted-foreground">No patient records yet.</td></tr>
+                  <tr><td colSpan={6} className="px-4 py-5 text-muted-foreground">No patient records yet.</td></tr>
                 ) : recentPatients.map((p) => (
                   <tr key={p.id} className="hover:bg-muted/40">
                     <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">#{p.id}</td>
@@ -318,10 +321,14 @@ function MainMenuPage() {
                       >
                         {p.patient_name}
                       </Link>
+                      <PatientRiskAlert flag={p.risk_flag} compact />
                     </td>
                     <td className="px-4 py-2.5 text-muted-foreground">{p.district || "—"}</td>
                     <td className="px-4 py-2.5 text-muted-foreground">
                       {dashboardDiagnosis(p.primary_diagnosis, privacyMode)}
+                    </td>
+                    <td className="px-4 py-2.5">
+                      <PatientDocumentActions patient={p} setup={setup} />
                     </td>
                   </tr>
                 ))}

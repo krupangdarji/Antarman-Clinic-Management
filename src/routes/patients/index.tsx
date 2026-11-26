@@ -12,6 +12,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { ClinicShell } from "@/components/clinic-shell";
+import { TodayFollowupsButton } from "@/components/today-followups-button";
+import { PatientRiskAlert } from "@/components/patient-risk-alert";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/lib/auth-context";
 import { fetchLookupOptions, formatDisplayDate, type PatientRow } from "@/lib/clinic-queries";
@@ -100,12 +102,15 @@ function PatientsListPage() {
       title="Patients"
       subtitle={`${total.toLocaleString()} patient records in Lovable Cloud`}
       actions={
+        <>
+        <TodayFollowupsButton />
         <Button asChild>
           <Link to="/patients/new">
             <UserPlus className="mr-2 h-4 w-4" />
             New Patient
           </Link>
         </Button>
+        </>
       }
     >
       <div className="space-y-4">
@@ -238,6 +243,7 @@ function PatientsListPage() {
                       >
                         {p.patient_name}
                       </Link>
+                      <PatientRiskAlert flag={p.risk_flag} compact />
                     </td>
                     <td className="px-4 py-2.5 whitespace-nowrap text-muted-foreground">
                       {p.age != null ? `${p.age}y` : "—"} {p.gender ? `· ${p.gender}` : ""}
