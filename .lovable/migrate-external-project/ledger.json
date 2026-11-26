@@ -28,7 +28,7 @@
       "source": "None present in source desktop Access database",
       "outcome": "not_present_add_cloud_auth",
       "status": "pending",
-      "next_action": "Grant clinic admin role to the owner's email address once provided"
+      "next_action": "Admin role granted to the user-designated verified account; clinic access and admin role verified in the database. Owner must sign in to verify access through the app."
     },
     {
       "capability": "authorization",
