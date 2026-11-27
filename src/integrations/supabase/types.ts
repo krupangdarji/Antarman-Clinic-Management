@@ -24,6 +24,7 @@ export type Database = {
           logo_url: string
           page_subtitle: string
           page_title: string
+          registration_no: string
           registration_number: string
           twitter: string
           updated_at: string
@@ -37,6 +38,7 @@ export type Database = {
           logo_url?: string
           page_subtitle?: string
           page_title?: string
+          registration_no?: string
           registration_number?: string
           twitter?: string
           updated_at?: string
@@ -50,6 +52,7 @@ export type Database = {
           logo_url?: string
           page_subtitle?: string
           page_title?: string
+          registration_no?: string
           registration_number?: string
           twitter?: string
           updated_at?: string
@@ -81,6 +84,65 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "labs_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      patient_visits: {
+        Row: {
+          chief_complaints: string
+          created_at: string
+          id: string
+          interval_history: string
+          lab_notes: string
+          mse_data: Json
+          next_followup_date: string | null
+          patient_id: number
+          prescriptions: Json
+          primary_diagnosis: string
+          risk_flag: string
+          secondary_diagnosis: string
+          visit_date: string
+          visit_type: string
+        }
+        Insert: {
+          chief_complaints?: string
+          created_at?: string
+          id?: string
+          interval_history?: string
+          lab_notes?: string
+          mse_data?: Json
+          next_followup_date?: string | null
+          patient_id: number
+          prescriptions?: Json
+          primary_diagnosis?: string
+          risk_flag?: string
+          secondary_diagnosis?: string
+          visit_date?: string
+          visit_type?: string
+        }
+        Update: {
+          chief_complaints?: string
+          created_at?: string
+          id?: string
+          interval_history?: string
+          lab_notes?: string
+          mse_data?: Json
+          next_followup_date?: string | null
+          patient_id?: number
+          prescriptions?: Json
+          primary_diagnosis?: string
+          risk_flag?: string
+          secondary_diagnosis?: string
+          visit_date?: string
+          visit_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "patient_visits_patient_id_fkey"
             columns: ["patient_id"]
             isOneToOne: false
             referencedRelation: "patients"

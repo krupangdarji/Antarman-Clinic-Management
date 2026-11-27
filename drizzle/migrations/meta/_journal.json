@@ -36,6 +36,13 @@
       "when": 1795678308304,
       "tag": "0004_additional_tablet_dosing_frequencies",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795787273417,
+      "tag": "0005_longitudinal_clinic_visits",
+      "breakpoints": true
     }
   ]
 }

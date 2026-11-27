@@ -1,4 +1,9 @@
 # Tasks
+- [ ] Delete the existing record and reset numbering — user confirmed deletion.
+- [ ] Apply Antarman Gujarati branding, optional registration number, and safe logo fallback.
+- [ ] Add separate visit records, follow-up recording, copy-last prescription, and per-visit printing/sharing.
+- [ ] Add visited-today and follow-up dashboard links with automatic patient filters.
+- [ ] Verify visit preservation, filters, PDF sharing, access rules, and mobile layout.
 - [x] Add 2-1-1, 0-1-0, 0-0-2, and 1/2-0-0 dosing options, persistence, and Gujarati instructions.
 - [x] Generate a clean A4 prescription PDF and confidential WhatsApp message.
 - [x] Add prescription-page and latest-patient WhatsApp and print actions.
