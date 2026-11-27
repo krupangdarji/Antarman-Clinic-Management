@@ -21,9 +21,9 @@ import { fetchLookupOptions, formatDisplayDate, type PatientRow } from "@/lib/cl
 export const Route = createFileRoute("/patients/")({
   head: () => ({
     meta: [
-      { title: "Patients — MediTrack Clinic" },
+      { title: "Patients — અંતરમન ક્લિનિક | Antarman Clinic" },
       { name: "description", content: "Search, filter, and manage clinic patient records." },
-      { property: "og:title", content: "Patients — MediTrack Clinic" },
+      { property: "og:title", content: "Patients — અંતરમન ક્લિનિક | Antarman Clinic" },
       { property: "og:description", content: "Search, filter, and manage clinic patient records." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

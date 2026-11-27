@@ -9,10 +9,10 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
-      { title: "Reset Password — MediTrack Clinic" },
-      { name: "description", content: "Choose a new password for your MediTrack account." },
-      { property: "og:title", content: "Reset Password — MediTrack Clinic" },
-      { property: "og:description", content: "Choose a new password for your MediTrack account." },
+      { title: "Reset Password — અંતરમન ક્લિનિક | Antarman Clinic" },
+      { name: "description", content: "Choose a new password for your Antarman Clinic account." },
+      { property: "og:title", content: "Reset Password — અંતરમન ક્લિનિક | Antarman Clinic" },
+      { property: "og:description", content: "Choose a new password for your Antarman Clinic account." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -52,7 +52,7 @@ function ResetPasswordPage() {
       <div className="w-full max-w-sm rounded-lg border bg-card p-6 shadow-xs">
         <h1 className="font-serif text-2xl font-semibold text-foreground">Set new password</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Choose a new password for your MediTrack staff account.
+          Choose a new password for your Antarman Clinic staff account.
         </p>
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           <div className="space-y-1.5">

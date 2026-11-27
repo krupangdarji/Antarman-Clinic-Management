@@ -1,3 +1,5 @@
+import { ClinicLogo } from "@/components/clinic-logo";
+import { CLINIC_HEADING, CLINIC_TITLE } from "@/lib/clinic-brand";
 import { useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -51,7 +53,7 @@ export function ClinicShell({
       <div className="flex min-h-screen items-center justify-center bg-background px-4">
         <div className="flex items-center gap-3 text-sm text-muted-foreground">
           <Stethoscope className="h-5 w-5 animate-pulse text-primary" />
-          <span>Loading MediTrack workspace…</span>
+          <span>Loading Antarman Clinic workspace…</span>
         </div>
       </div>
     );
@@ -65,14 +67,14 @@ export function ClinicShell({
             <Stethoscope className="h-6 w-6" />
           </div>
           <h1 className="font-serif text-2xl font-semibold text-foreground">
-            {setup?.page_title || "MediTrack Clinic"}
+            {CLINIC_HEADING}
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Sign in with your clinic staff account to access patient records, lab entries,
             prescriptions, and reports.
           </p>
           <Button asChild className="mt-6 w-full">
-            <Link to="/login">Sign in to MediTrack</Link>
+            <Link to="/login">Sign in to Antarman Clinic</Link>
           </Button>
         </div>
       </div>
@@ -136,7 +138,7 @@ export function ClinicShell({
             </button>
             <Link to="/" className="flex items-center gap-2.5 min-w-0">
               {setup?.logo_url ? (
-                <img
+                <ClinicLogo
                   src={setup.logo_url}
                   alt={setup.page_title || "Clinic logo"}
                   className="h-9 w-9 shrink-0 rounded-full border object-cover"
@@ -148,7 +150,7 @@ export function ClinicShell({
               )}
               <div className="min-w-0">
                 <div className="truncate font-serif text-base font-semibold leading-tight text-foreground">
-                  MediTrack 2.0
+                  {CLINIC_HEADING}
                 </div>
                 {setup?.page_title && (
                   <div className="truncate text-xs text-muted-foreground">{setup.page_title}</div>

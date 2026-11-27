@@ -1,3 +1,5 @@
+import { ClinicLogo } from "@/components/clinic-logo";
+import { CLINIC_HEADING, CLINIC_TITLE } from "@/lib/clinic-brand";
 import { useState, useEffect, type FormEvent } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -15,10 +17,10 @@ import { fetchClinicBranding } from "@/lib/clinic-queries";
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
-      { title: "Sign In — MediTrack Clinic" },
-      { name: "description", content: "Sign in to MediTrack clinical patient records." },
-      { property: "og:title", content: "Sign In — MediTrack Clinic" },
-      { property: "og:description", content: "Sign in to MediTrack clinical patient records." },
+      { title: "Sign In — અંતરમન ક્લિનિક | Antarman Clinic" },
+      { name: "description", content: "Sign in to Antarman Clinic clinical patient records." },
+      { property: "og:title", content: "Sign In — અંતરમન ક્લિનિક | Antarman Clinic" },
+      { property: "og:description", content: "Sign in to Antarman Clinic clinical patient records." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -127,19 +129,19 @@ function LoginPage() {
       <section className="flex flex-col justify-between border-b bg-card p-8 lg:border-r lg:border-b-0 lg:p-12">
         <div className="flex items-center gap-2.5 text-sm font-medium text-primary">
           <Stethoscope className="h-5 w-5" />
-          <span>MediTrack 2.0</span>
+          <span>Antarman Clinic</span>
         </div>
 
         <div className="my-10 max-w-md">
           {setup?.logo_url && (
-            <img
+            <ClinicLogo
               src={setup.logo_url}
               alt={setup.page_title || "Clinic Doctor"}
               className="mb-6 h-24 w-24 rounded-full border-2 border-primary/20 object-cover shadow-xs"
             />
           )}
           <h1 className="font-serif text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            {setup?.page_title || "MediTrack Clinic"}
+            {CLINIC_HEADING}
           </h1>
           {setup?.page_subtitle && (
             <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-muted-foreground">

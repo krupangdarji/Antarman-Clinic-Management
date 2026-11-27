@@ -1,3 +1,5 @@
+import { ClinicLogo } from "@/components/clinic-logo";
+import { CLINIC_HEADING, CLINIC_TITLE } from "@/lib/clinic-brand";
 import { useEffect, useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -15,9 +17,9 @@ import { useAuth } from "@/lib/auth-context";
 export const Route = createFileRoute("/setup")({
   head: () => ({
     meta: [
-      { title: "Clinic Setup — MediTrack" },
+      { title: "Clinic Setup — અંતરમન ક્લિનિક | Antarman Clinic" },
       { name: "description", content: "Configure clinic header, doctor credentials, and contact details." },
-      { property: "og:title", content: "Clinic Setup — MediTrack" },
+      { property: "og:title", content: "Clinic Setup — અંતરમન ક્લિનિક | Antarman Clinic" },
       { property: "og:description", content: "Configure clinic header, doctor credentials, and contact details." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -50,7 +52,7 @@ function ClinicSetupPage() {
     setPageTitle(setup.page_title);
     setPageSubtitle(setup.page_subtitle);
     setDoctorQualification(setup.doctor_qualification);
-    setRegistrationNumber(setup.registration_number);
+    setRegistrationNumber(setup.registration_no);
     setLogoUrl(setup.logo_url);
     setAddress(setup.address);
     setAppointmentNo(setup.appointment_no);
@@ -70,7 +72,7 @@ function ClinicSetupPage() {
       page_title: pageTitle.trim(),
       page_subtitle: pageSubtitle.trim(),
       doctor_qualification: doctorQualification.trim(),
-      registration_number: registrationNumber.trim(),
+      registration_no: registrationNumber.trim(),
       logo_url: logoUrl.trim(),
       address: address.trim(),
       appointment_no: appointmentNo.trim(),
@@ -122,7 +124,7 @@ function ClinicSetupPage() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5"><Label htmlFor="doctor-qualification">Doctor Qualification</Label><Input id="doctor-qualification" value={doctorQualification} onChange={(e) => setDoctorQualification(e.target.value)} /></div>
-                <div className="space-y-1.5"><Label htmlFor="registration-number">NMC/GMC Registration Number</Label><Input id="registration-number" value={registrationNumber} onChange={(e) => setRegistrationNumber(e.target.value)} /></div>
+                <div className="space-y-1.5"><Label htmlFor="registration-number">NMC/GMC Registration Number (optional)</Label><Input id="registration-number" value={registrationNumber} onChange={(e) => setRegistrationNumber(e.target.value)} /></div>
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="address">Clinic Address</Label>
@@ -196,7 +198,7 @@ function ClinicSetupPage() {
               <div className="flex items-start justify-between gap-4 border-b pb-4">
                 <div>
                   <div className="font-serif text-lg font-bold text-foreground">
-                    {pageTitle || "Clinic Name"}
+                    {pageTitle || CLINIC_TITLE}
                   </div>
                   <p className="mt-1 text-xs font-semibold">{doctorQualification}</p>
                   {registrationNumber && <p className="text-xs">NMC/GMC Registration: {registrationNumber}</p>}
@@ -205,7 +207,7 @@ function ClinicSetupPage() {
                   </p>
                 </div>
                 {logoUrl && (
-                  <img
+                  <ClinicLogo
                     src={logoUrl}
                     alt="Clinic logo preview"
                     className="h-16 w-16 shrink-0 rounded-md border object-cover"

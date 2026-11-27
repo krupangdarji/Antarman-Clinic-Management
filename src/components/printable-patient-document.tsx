@@ -1,3 +1,5 @@
+import { ClinicLogo } from "@/components/clinic-logo";
+import { CLINIC_HEADING, CLINIC_TITLE } from "@/lib/clinic-brand";
 import { formatDisplayDate, type ClinicSetupRow, type PatientRow, type LabRow, type PrescriptionRow } from "@/lib/clinic-queries";
 import { gujaratiDosingInstructions } from "@/lib/psychiatry";
 import { PatientRiskAlert } from "@/components/patient-risk-alert";
@@ -18,10 +20,11 @@ export function PrintablePatientDocument({
             <header className="flex items-start justify-between gap-6 border-b-2 border-primary/30 pb-5">
               <div>
                 <h2 className="font-serif text-2xl font-bold text-foreground">
-                  {setup?.page_title || "Clinic"}
+                  {CLINIC_HEADING}
                 </h2>
+                <p className="mt-1 text-xs text-muted-foreground">Antarman Clinic</p>
                 <p className="mt-1 text-sm font-semibold">{setup?.doctor_qualification || "MD Psychiatry"}</p>
-                {setup?.registration_number && <p className="mt-1 text-xs">NMC/GMC Registration: {setup.registration_number}</p>}
+                {setup?.registration_no && <p className="mt-1 text-xs">NMC/GMC Registration: {setup.registration_no}</p>}
                 {setup?.page_subtitle && (
                   <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-muted-foreground">
                     {setup.page_subtitle}
@@ -29,8 +32,8 @@ export function PrintablePatientDocument({
                 )}
               </div>
               {setup?.logo_url && (
-                <img
-                  crossOrigin="anonymous"
+                <ClinicLogo
+                  
                   src={setup.logo_url}
                   alt={setup.page_title || "Clinic logo"}
                   className="h-20 w-20 shrink-0 rounded-md border object-cover"

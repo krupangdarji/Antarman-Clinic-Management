@@ -21,6 +21,8 @@ import type { ConsultationDraft } from "@/lib/consultation-draft";
 import { normalizeIndianPhone } from "@/lib/whatsapp-document";
 import { localDateKey } from "@/lib/dashboard";
 import { INFORMANT_RELATIONS, HISTORY_RELIABILITY, RISK_FLAGS, FREQUENCIES, MEAL_TIMINGS, parseMse, gujaratiDosingInstructions, followupOffset, type MentalStatusExam } from "@/lib/psychiatry";
+import { PatientVisitHistory } from "@/components/patient-visit-history";
+import { fetchPatientVisits } from "@/lib/patient-visits";
 import { PatientRiskAlert } from "@/components/patient-risk-alert";
 import { DiagnosisPicker } from "@/components/diagnosis-picker";
 import { ClinicDatePicker } from "@/components/clinic-date-picker";
@@ -96,6 +98,9 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
       return data as PatientRow | null;
     },
   });
+
+  const visitHistory = useQuery({ queryKey: ["patient-visits", user?.id, patientId], enabled: isEdit && isStaff, queryFn: () => patientId === undefined ? Promise.resolve([]) : fetchPatientVisits(patientId) });
+  const hasFollowups = visitHistory.data?.some((visit) => visit.visit_type === "Follow-up") ?? false;
 
   const { data: labs = [] } = useQuery({
     queryKey: ["patient-labs", patientId],
@@ -207,7 +212,8 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
 
     if (isEdit) {
       if (patientId === undefined) { setSaving(false); return; }
-      const { error } = await supabase.from("patients").update(payload).eq("id", patientId);
+      const updatePayload = hasFollowups ? { patient_name: payload.patient_name, age: payload.age, gender: payload.gender, marital_status: payload.marital_status, cell_no: payload.cell_no, district: payload.district, occupation: payload.occupation, address: payload.address, informant_name: payload.informant_name, informant_relation: payload.informant_relation, informant_phone: payload.informant_phone, history_reliability: payload.history_reliability, nominated_representative: payload.nominated_representative } : payload;
+      const { error } = await supabase.from("patients").update(updatePayload).eq("id", patientId);
       setSaving(false);
       if (error) {
         toast.error("Could not update patient: " + error.message);
@@ -215,6 +221,7 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
       }
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["patient", patientId] }),
+        queryClient.invalidateQueries({ queryKey: ["patient-visits"] }),
         queryClient.invalidateQueries({ queryKey: ["patients-list"] }),
         queryClient.invalidateQueries({ queryKey: ["patient-lookups"] }),
       ]);
@@ -361,7 +368,8 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
 
   return (
     <div className="space-y-6">
-      <PatientRiskAlert flag={riskFlag} />
+      <PatientRiskAlert flag={patient?.risk_flag || riskFlag} />
+      {patient && <PatientVisitHistory patient={patient} />}
       {draft.recoverable && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-primary bg-accent p-4"><span className="font-medium">Restore unsaved draft</span><div className="flex gap-2"><Button type="button" onClick={() => { if (draft.recoverable) restoreDraft(draft.recoverable); }}>Restore draft</Button><Button type="button" variant="outline" onClick={draft.discard}>Discard</Button></div></div>}
       {draft.status && <p role="status" className="text-xs text-muted-foreground">{draft.status}</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -549,14 +557,16 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
           />
         </div>
 
+        <fieldset disabled={hasFollowups || (isEdit && !visitHistory.isSuccess)} className="min-w-0 space-y-4">
         <MentalStatusFields value={mse} onChange={setMse} />
         <div className="grid gap-4 sm:grid-cols-2 border-t pt-4">
           <div className="space-y-1.5"><Label>Risk Assessment</Label><Select value={riskFlag} onValueChange={(value) => { const flag = RISK_FLAGS.find((option) => option === value); if (flag) setRiskFlag(flag); }}><SelectTrigger aria-label="Risk Assessment"><SelectValue /></SelectTrigger><SelectContent>{RISK_FLAGS.map((flag) => <SelectItem key={flag} value={flag}>{flag}</SelectItem>)}</SelectContent></Select></div>
           <div className="space-y-2"><Label>Next Follow-up Date</Label><ClinicDatePicker label="Next Follow-up Date" value={nextFollowup} onChange={setNextFollowup} /><div className="flex flex-wrap gap-1">{([["7", "+7 days"], ["15", "+15 days"], ["1m", "+1 month"], ["2m", "+2 months"]] as const).map(([offset, label]) => <Button key={offset} type="button" variant="outline" size="sm" onClick={() => { try { setNextFollowup(followupOffset(visitDate || localDateKey(), offset)); } catch (error) { toast.error(error instanceof Error ? error.message : "Choose a visit date."); } }}>{label}</Button>)}</div></div>
         </div>
 
+        </fieldset>
         <div className="flex justify-end border-t pt-4">
-          <Button type="submit" disabled={saving}>
+          <Button type="submit" disabled={saving || (isEdit && !visitHistory.isSuccess)}>
             <Save className="mr-2 h-4 w-4" />
             {saving ? "Saving…" : isEdit ? "Save Changes" : "Create Patient"}
           </Button>
@@ -564,7 +574,7 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
       </form>
 
       {/* Subforms (Labs & Prescriptions) */}
-      {isEdit ? (
+      {isEdit && !hasFollowups && visitHistory.isSuccess ? (
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Labs Subform */}
           <section className="min-w-0 rounded-lg border bg-card p-5 lg:col-span-5 space-y-4">

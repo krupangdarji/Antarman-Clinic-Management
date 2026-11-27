@@ -80,12 +80,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "MediTrack — Clinic Patient Records" },
+      { title: "અંતરમન ક્લિનિક | Antarman Clinic — Clinic Patient Records" },
       {
         name: "description",
         content: "Clinic patient records, lab orders, prescriptions, and summary reports.",
       },
-      { property: "og:title", content: "MediTrack — Clinic Patient Records" },
+      { property: "og:title", content: "અંતરમન ક્લિનિક | Antarman Clinic — Clinic Patient Records" },
       {
         property: "og:description",
         content: "Clinic patient records, lab orders, prescriptions, and summary reports.",

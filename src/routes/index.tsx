@@ -1,3 +1,5 @@
+import { ClinicLogo } from "@/components/clinic-logo";
+import { CLINIC_HEADING, CLINIC_TITLE } from "@/lib/clinic-brand";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -21,15 +23,15 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Main Menu — MediTrack Clinic" },
+      { title: "Main Menu — અંતરમન ક્લિનિક | Antarman Clinic" },
       {
         name: "description",
-        content: "MediTrack clinic main menu for patient records, labs, prescriptions, and reports.",
+        content: "Antarman Clinic main menu for patient records, labs, prescriptions, and reports.",
       },
-      { property: "og:title", content: "Main Menu — MediTrack Clinic" },
+      { property: "og:title", content: "Main Menu — અંતરમન ક્લિનિક | Antarman Clinic" },
       {
         property: "og:description",
-        content: "MediTrack clinic main menu for patient records, labs, prescriptions, and reports.",
+        content: "Antarman Clinic main menu for patient records, labs, prescriptions, and reports.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -143,7 +145,7 @@ function MainMenuPage() {
         <section className="flex flex-col gap-5 rounded-lg border bg-card p-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-4">
             {setup?.logo_url && (
-              <img
+              <ClinicLogo
                 src={setup.logo_url}
                 alt={setup.page_title || "Doctor photo"}
                 className="h-16 w-16 shrink-0 rounded-full border object-cover"
@@ -151,8 +153,9 @@ function MainMenuPage() {
             )}
             <div>
               <h2 className="font-serif text-xl font-semibold text-foreground">
-                {setupQuery.isPending ? <Skeleton className="h-6 w-40" aria-label="Loading clinic profile" /> : setup?.page_title || "Clinic Profile"}
+                {setupQuery.isPending ? <Skeleton className="h-6 w-40" aria-label="Loading clinic profile" /> : CLINIC_HEADING}
               </h2>
+              {setup?.registration_no && <p className="mt-1 text-xs">NMC/GMC Registration: {setup.registration_no}</p>}
               {setup?.page_subtitle && (
                 <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground">
                   {setup.page_subtitle}

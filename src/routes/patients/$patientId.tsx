@@ -5,9 +5,9 @@ import { PatientEditor } from "@/components/patient-editor";
 export const Route = createFileRoute("/patients/$patientId")({
   head: ({ params }) => ({
     meta: [
-      { title: `Patient #${params.patientId} — MediTrack Clinic` },
+      { title: `Patient #${params.patientId} — અંતરમન ક્લિનિક | Antarman Clinic` },
       { name: "description", content: "View and edit patient clinical record, labs, and prescriptions." },
-      { property: "og:title", content: `Patient #${params.patientId} — MediTrack Clinic` },
+      { property: "og:title", content: `Patient #${params.patientId} — અંતરમન ક્લિનિક | Antarman Clinic` },
       {
         property: "og:description",
         content: "View and edit patient clinical record, labs, and prescriptions.",

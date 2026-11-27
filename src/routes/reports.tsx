@@ -41,12 +41,12 @@ import {
 export const Route = createFileRoute("/reports")({
   head: () => ({
     meta: [
-      { title: "Reports & Summaries — MediTrack Clinic" },
+      { title: "Reports & Summaries — અંતરમન ક્લિનિક | Antarman Clinic" },
       {
         name: "description",
         content: "District-wise summary, month-wise summary, patients by date, and printable patient list.",
       },
-      { property: "og:title", content: "Reports & Summaries — MediTrack Clinic" },
+      { property: "og:title", content: "Reports & Summaries — અંતરમન ક્લિનિક | Antarman Clinic" },
       {
         property: "og:description",
         content: "District-wise summary, month-wise summary, patients by date, and printable patient list.",
@@ -142,7 +142,7 @@ function ReportsPage() {
   return (
     <ClinicShell
       title="Reports & Summaries"
-      subtitle="Clinic summaries and printable rosters migrated from MediTrack 2.0."
+      subtitle="Clinic summaries and printable rosters migrated from Antarman Clinic."
       actions={
         <>
         <TodayFollowupsButton />
@@ -155,7 +155,7 @@ function ReportsPage() {
     >
       {/* Print-only clinic header */}
       <div className="hidden print:block border-b pb-3 mb-4">
-        <h2 className="font-serif text-xl font-bold">{setup?.page_title || "MediTrack Clinic"}</h2>
+        <h2 className="font-serif text-xl font-bold">{setup?.page_title || "અંતરમન ક્લિનિક | Antarman Clinic"}</h2>
         {setup?.address && <p className="text-xs text-muted-foreground">{setup.address}</p>}
       </div>
 
