@@ -4,7 +4,7 @@
 
 This project was built with [Lovable](https://lovable.dev).
 
-**Live app**: https://meditrack-clinic-bridge.lovable.app
+**Live app**: [https://meditrack-clinic-bridge.lovable.app](https://clinic-management-by-dr-krupang.lovable.app)
 
 ## Build with Lovable
 
