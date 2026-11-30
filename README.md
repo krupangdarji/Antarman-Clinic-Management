@@ -1,4 +1,4 @@
-# Meditrack Clinic Bridge
+# Clinic- Management By Dr. Krupang Darji
 
 /skill:migrate-external-project Source: code archive. Migrate the attached project into Lovable.
 
