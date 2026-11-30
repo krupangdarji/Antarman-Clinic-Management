@@ -15,8 +15,9 @@ import {
 } from "@/lib/clinic-queries";
 
 export const Route = createFileRoute("/patients/$patientId/print")({
-  validateSearch: (search: Record<string, unknown>): { header: "with" | "without" } => ({
+  validateSearch: (search: Record<string, unknown>): { header: "with" | "without"; visit?: string } => ({
     header: search["header"] === "without" ? "without" : "with",
+    ...(typeof search["visit"] === "string" ? { visit: search["visit"] } : {}),
   }),
   head: ({ params }) => ({
     meta: [

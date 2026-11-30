@@ -1,4 +1,5 @@
 # Tasks
+- [x] Upgrade MSE presets, clinical findings, subjective mood, notes, and single-choice selectors; verify saving, restoration, follow-up controls, and mobile layout with a temporary staff account.
 - [ ] Delete the existing record and reset numbering — user confirmed deletion.
 - [ ] Apply Antarman Gujarati branding, optional registration number, and safe logo fallback.
 - [ ] Add separate visit records, follow-up recording, copy-last prescription, and per-visit printing/sharing.

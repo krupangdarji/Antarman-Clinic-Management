@@ -6,17 +6,43 @@ export const RISK_FLAGS = ["None", "Suicidal Ideation", "Self-Harm", "Aggression
 export const FREQUENCIES = ["1-0-0", "0-0-1", "1-0-1", "1-1-1", "0-0-1/2", "2-1-1", "0-1-0", "0-0-2", "1/2-0-0", "SOS"] as const;
 export const MEAL_TIMINGS = ["Before Food", "After Food", "At Bedtime"] as const;
 export const MSE_OPTIONS: Record<string, readonly string[]> = {
-  "Appearance & Behavior": ["Well-groomed", "Dishevelled", "Cooperative", "Uncooperative", "Agitated", "Withdrawn"],
-  "Speech": ["Normal", "Slow", "Pressured", "Reduced", "Mute"],
-  "Mood & Affect": ["Euthymic", "Depressed", "Anxious", "Elevated", "Irritable", "Restricted", "Labile"],
-  "Thought Stream/Form/Content": ["Coherent", "Goal-directed", "Flight of ideas", "Thought blocking", "Delusions", "Obsessions", "Preoccupations"],
-  "Perception": ["No abnormality elicited", "Auditory hallucinations", "Visual hallucinations", "Illusions"],
-  "Cognition": ["Oriented", "Disoriented", "Attention intact", "Attention impaired", "Memory intact", "Memory impaired"],
+  "Appearance & Behavior": ["Well-groomed", "Dishevelled", "Cooperative", "Uncooperative", "Guarded", "Eye contact maintained", "Reduced eye contact", "Psychomotor retardation", "Psychomotor agitation", "Withdrawn", "Catatonic features", "EPS / Tremors / Akathisia"],
+  "Speech": ["Normal", "Slow", "Pressured", "Reduced", "Increased latency", "Soft volume", "Loud", "Slurred", "Mute"],
+  "Mood & Affect": ["Euthymic", "Depressed", "Anxious", "Elevated", "Irritable", "Restricted", "Blunted/Flat", "Labile", "Incongruent"],
+  "Thought Stream/Form/Content": ["Coherent", "Goal-directed", "Circumstantial", "Tangential", "Flight of ideas", "Loosening of associations", "Thought blocking", "Delusions", "Obsessions", "Preoccupations", "Somatic/Hypochondriacal preoccupations", "Suicidal ideation", "Homicidal ideation"],
+  "Perception": ["No abnormality elicited", "Auditory hallucinations", "Visual hallucinations", "Tactile/Somatic hallucinations", "Illusions", "Depersonalization/Derealization"],
+  "Cognition": ["Oriented", "Disoriented", "Attention intact", "Attention impaired", "Memory intact", "Memory impaired", "Abstract thinking intact", "Concrete thinking", "Clinical intelligence average", "Below average"],
   "Insight": ["Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6"],
   "Judgment": ["Intact", "Partially impaired", "Impaired"],
 };
 export const mseSchema = z.record(z.string(), z.array(z.string()));
 export type MentalStatusExam = z.infer<typeof mseSchema>;
+export const INSIGHT_DESCRIPTIONS: Record<string, string> = {
+  "Grade 1": "Complete denial of illness",
+  "Grade 2": "Slight awareness of illness and need for help, but denying it at the same time",
+  "Grade 3": "Aware of illness but attributing it to external factors",
+  "Grade 4": "Aware that illness is due to something unknown within oneself",
+  "Grade 5": "Intellectual insight: recognizes illness and need for treatment",
+  "Grade 6": "True emotional insight: understanding leads to changes in behavior",
+};
+export function normalMse(value: MentalStatusExam = {}): MentalStatusExam {
+  return {
+    "Appearance & Behavior": ["Well-groomed", "Cooperative", "Eye contact maintained"],
+    Speech: ["Normal"], "Mood & Affect": ["Euthymic"],
+    "Thought Stream/Form/Content": ["Coherent", "Goal-directed"],
+    Perception: ["No abnormality elicited"],
+    Cognition: ["Oriented", "Attention intact", "Memory intact"],
+    Insight: ["Grade 5"], Judgment: ["Intact"],
+    ...(value["Subjective Mood"] ? { "Subjective Mood": [...value["Subjective Mood"]] } : {}),
+    ...(value["Additional MSE Notes"] ? { "Additional MSE Notes": [...value["Additional MSE Notes"]] } : {}),
+  };
+}
+export function setMseFinding(value: MentalStatusExam, category: string, option: string, checked: boolean): MentalStatusExam {
+  const selected = value[category] ?? [];
+  return { ...value, [category]: checked
+    ? category === "Insight" || category === "Judgment" ? [option] : [...new Set([...selected, option])]
+    : selected.filter((item) => item !== option) };
+}
 export function parseMse(value: unknown): MentalStatusExam {
   const result = mseSchema.safeParse(value);
   return result.success ? result.data : {};

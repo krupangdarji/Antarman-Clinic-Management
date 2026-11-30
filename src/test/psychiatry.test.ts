@@ -1,7 +1,36 @@
 import { describe, expect, it } from "vitest";
-import { DIAGNOSES, FREQUENCIES, RISK_FLAGS, hasClinicalRisk, gujaratiDosingInstructions, followupOffset, parseMse } from "@/lib/psychiatry";
+import { DIAGNOSES, FREQUENCIES, RISK_FLAGS, MSE_OPTIONS, normalMse, setMseFinding, hasClinicalRisk, gujaratiDosingInstructions, followupOffset, parseMse } from "@/lib/psychiatry";
 
 describe("Psychiatry consultation rules", () => {
+  it("selects the complete normal MSE without retaining abnormal findings", () => {
+    expect(normalMse({ Perception: ["Auditory hallucinations"] })).toEqual({
+      "Appearance & Behavior": ["Well-groomed", "Cooperative", "Eye contact maintained"], Speech: ["Normal"],
+      "Mood & Affect": ["Euthymic"], "Thought Stream/Form/Content": ["Coherent", "Goal-directed"],
+      Perception: ["No abnormality elicited"], Cognition: ["Oriented", "Attention intact", "Memory intact"],
+      Insight: ["Grade 5"], Judgment: ["Intact"],
+    });
+  });
+  it("preserves patient words and clinical notes when applying the normal preset", () => {
+    const text = { "Subjective Mood": ["I feel worried"], "Additional MSE Notes": ["Specific clinical detail"] };
+    const preset = normalMse(text);
+    expect(preset["Subjective Mood"]).toEqual(["I feel worried"]);
+    expect(preset["Additional MSE Notes"]).toEqual(["Specific clinical detail"]);
+    expect(parseMse(preset)).toEqual(preset);
+  });
+  it("allows only one insight grade", () => {
+    expect(setMseFinding({ Insight: ["Grade 1"] }, "Insight", "Grade 6", true)["Insight"]).toEqual(["Grade 6"]);
+  });
+  it("allows only one judgment finding", () => {
+    expect(setMseFinding({ Judgment: ["Intact"] }, "Judgment", "Impaired", true)["Judgment"]).toEqual(["Impaired"]);
+  });
+  it("supports the expanded clinical findings", () => {
+    expect(MSE_OPTIONS["Appearance & Behavior"]).toEqual(["Well-groomed", "Dishevelled", "Cooperative", "Uncooperative", "Guarded", "Eye contact maintained", "Reduced eye contact", "Psychomotor retardation", "Psychomotor agitation", "Withdrawn", "Catatonic features", "EPS / Tremors / Akathisia"]);
+    expect(MSE_OPTIONS["Speech"]).toEqual(["Normal", "Slow", "Pressured", "Reduced", "Increased latency", "Soft volume", "Loud", "Slurred", "Mute"]);
+    expect(MSE_OPTIONS["Mood & Affect"]).toEqual(["Euthymic", "Depressed", "Anxious", "Elevated", "Irritable", "Restricted", "Blunted/Flat", "Labile", "Incongruent"]);
+    expect(MSE_OPTIONS["Thought Stream/Form/Content"]).toEqual(["Coherent", "Goal-directed", "Circumstantial", "Tangential", "Flight of ideas", "Loosening of associations", "Thought blocking", "Delusions", "Obsessions", "Preoccupations", "Somatic/Hypochondriacal preoccupations", "Suicidal ideation", "Homicidal ideation"]);
+    expect(MSE_OPTIONS["Perception"]).toEqual(["No abnormality elicited", "Auditory hallucinations", "Visual hallucinations", "Tactile/Somatic hallucinations", "Illusions", "Depersonalization/Derealization"]);
+    expect(MSE_OPTIONS["Cognition"]).toEqual(["Oriented", "Disoriented", "Attention intact", "Attention impaired", "Memory intact", "Memory impaired", "Abstract thinking intact", "Concrete thinking", "Clinical intelligence average", "Below average"]);
+  });
   it("supports 2-1-1 with two morning tablets and one at noon and night", () => {
     expect(FREQUENCIES).toContain("2-1-1");
     expect(gujaratiDosingInstructions("2-1-1", "After Food")).toBe("સવારે ૨ ગોળી જમ્યા પછી, બપોરે ૧ ગોળી જમ્યા પછી, રાત્રે ૧ ગોળી જમ્યા પછી");
