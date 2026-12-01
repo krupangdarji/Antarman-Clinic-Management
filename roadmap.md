@@ -1,4 +1,6 @@
 # Tasks
+- [ ] Add Clinic Queue Management (`/queue` token booking + live tracker, `/doctor-queue` staff control + 15-min turn alert, prescription follow-up hook, WhatsApp webhook & daily 9:00 AM IST cron).
+- [ ] Add visitor Google Calendar free-slot booking with Google Meet invite link (requires connecting Google Calendar).
 - [x] Upgrade MSE presets, clinical findings, subjective mood, notes, and single-choice selectors; verify saving, restoration, follow-up controls, and mobile layout with a temporary staff account.
 - [ ] Delete the existing record and reset numbering — user confirmed deletion.
 - [ ] Apply Antarman Gujarati branding, optional registration number, and safe logo fallback.

@@ -14,6 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      appointments: {
+        Row: {
+          alert_15m_sent: boolean
+          created_at: string
+          followup_date: string | null
+          followup_sent: boolean
+          id: string
+          patient_id: number | null
+          patient_name: string
+          queue_date: string
+          status: string
+          token_number: number
+          updated_at: string
+          whatsapp_number: string
+        }
+        ComputedFields: never
+        Insert: {
+          alert_15m_sent?: boolean
+          created_at?: string
+          followup_date?: string | null
+          followup_sent?: boolean
+          id?: string
+          patient_id?: number | null
+          patient_name: string
+          queue_date?: string
+          status?: string
+          token_number: number
+          updated_at?: string
+          whatsapp_number: string
+        }
+        Update: {
+          alert_15m_sent?: boolean
+          created_at?: string
+          followup_date?: string | null
+          followup_sent?: boolean
+          id?: string
+          patient_id?: number | null
+          patient_name?: string
+          queue_date?: string
+          status?: string
+          token_number?: number
+          updated_at?: string
+          whatsapp_number?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointments_patient_id_fkey"
+            columns: ["patient_id"]
+            isOneToOne: false
+            referencedRelation: "patients"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clinic_setup: {
         Row: {
           address: string
@@ -29,6 +83,7 @@ export type Database = {
           twitter: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           address?: string
           appointment_no?: string
@@ -59,6 +114,31 @@ export type Database = {
         }
         Relationships: []
       }
+      clinic_status: {
+        Row: {
+          active_token: number
+          avg_minutes_per_patient: number
+          id: number
+          queue_date: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active_token?: number
+          avg_minutes_per_patient?: number
+          id?: number
+          queue_date?: string
+          updated_at?: string
+        }
+        Update: {
+          active_token?: number
+          avg_minutes_per_patient?: number
+          id?: number
+          queue_date?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       labs: {
         Row: {
           created_at: string
@@ -67,6 +147,7 @@ export type Database = {
           patient_id: number
           result: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -98,26 +179,27 @@ export type Database = {
           id: string
           interval_history: string
           lab_notes: string
-          mse_data: Json
+          mse_data: NonNullable<Json>
           next_followup_date: string | null
           patient_id: number
-          prescriptions: Json
+          prescriptions: NonNullable<Json>
           primary_diagnosis: string
           risk_flag: string
           secondary_diagnosis: string
           visit_date: string
           visit_type: string
         }
+        ComputedFields: never
         Insert: {
           chief_complaints?: string
           created_at?: string
           id?: string
           interval_history?: string
           lab_notes?: string
-          mse_data?: Json
+          mse_data?: NonNullable<Json>
           next_followup_date?: string | null
           patient_id: number
-          prescriptions?: Json
+          prescriptions?: NonNullable<Json>
           primary_diagnosis?: string
           risk_flag?: string
           secondary_diagnosis?: string
@@ -130,10 +212,10 @@ export type Database = {
           id?: string
           interval_history?: string
           lab_notes?: string
-          mse_data?: Json
+          mse_data?: NonNullable<Json>
           next_followup_date?: string | null
           patient_id?: number
-          prescriptions?: Json
+          prescriptions?: NonNullable<Json>
           primary_diagnosis?: string
           risk_flag?: string
           secondary_diagnosis?: string
@@ -165,7 +247,7 @@ export type Database = {
           informant_phone: string
           informant_relation: string
           marital_status: string
-          mental_status_exam: Json
+          mental_status_exam: NonNullable<Json>
           next_followup_date: string | null
           nominated_representative: string
           occupation: string
@@ -176,6 +258,7 @@ export type Database = {
           updated_at: string
           visit_date: string
         }
+        ComputedFields: never
         Insert: {
           address?: string
           age?: number | null
@@ -190,7 +273,7 @@ export type Database = {
           informant_phone?: string
           informant_relation?: string
           marital_status?: string
-          mental_status_exam?: Json
+          mental_status_exam?: NonNullable<Json>
           next_followup_date?: string | null
           nominated_representative?: string
           occupation?: string
@@ -215,7 +298,7 @@ export type Database = {
           informant_phone?: string
           informant_relation?: string
           marital_status?: string
-          mental_status_exam?: Json
+          mental_status_exam?: NonNullable<Json>
           next_followup_date?: string | null
           nominated_representative?: string
           occupation?: string
@@ -240,6 +323,7 @@ export type Database = {
           patient_id: number
           prescription: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           dosage?: string
@@ -279,6 +363,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -293,13 +378,128 @@ export type Database = {
         }
         Relationships: []
       }
+      whatsapp_outbound_messages: {
+        Row: {
+          appointment_id: string | null
+          created_at: string
+          delivered_at: string | null
+          error_message: string | null
+          failed_at: string | null
+          id: string
+          message_body: string
+          message_type: string
+          provider_errors: Json | null
+          provider_message_id: string | null
+          read_at: string | null
+          recipient_phone: string
+          sent_at: string | null
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          appointment_id?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          error_message?: string | null
+          failed_at?: string | null
+          id?: string
+          message_body: string
+          message_type: string
+          provider_errors?: Json | null
+          provider_message_id?: string | null
+          read_at?: string | null
+          recipient_phone: string
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          appointment_id?: string | null
+          created_at?: string
+          delivered_at?: string | null
+          error_message?: string | null
+          failed_at?: string | null
+          id?: string
+          message_body?: string
+          message_type?: string
+          provider_errors?: Json | null
+          provider_message_id?: string | null
+          read_at?: string | null
+          recipient_phone?: string
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_outbound_messages_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      whatsapp_webhook_events: {
+        Row: {
+          attempt_count: number
+          delivery_id: string
+          event: string
+          id: string
+          next_retry_at: string | null
+          payload: NonNullable<Json>
+          processed_at: string | null
+          processing_error: string | null
+          received_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempt_count?: number
+          delivery_id: string
+          event: string
+          id?: string
+          next_retry_at?: string | null
+          payload: NonNullable<Json>
+          processed_at?: string | null
+          processing_error?: string | null
+          received_at?: string
+        }
+        Update: {
+          attempt_count?: number
+          delivery_id?: string
+          event?: string
+          id?: string
+          next_retry_at?: string | null
+          payload?: NonNullable<Json>
+          processed_at?: string | null
+          processing_error?: string | null
+          received_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      book_clinic_token: {
+        Args: {
+          _patient_name: string
+          _queue_date?: string
+          _whatsapp_number: string
+        }
+        Returns: {
+          active_token: number
+          appointment_id: string
+          avg_minutes_per_patient: number
+          patients_ahead: number
+          queue_date: string
+          token_number: number
+        }[]
+      }
       get_clinic_branding: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           address: string
           appointment_no: string
@@ -309,7 +509,7 @@ export type Database = {
         }[]
       }
       get_district_summary: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           district: string
           female_count: number
@@ -325,8 +525,19 @@ export type Database = {
           overdue: number
         }[]
       }
+      get_live_queue_summary: {
+        Args: { _queue_date?: string }
+        Returns: {
+          active_token: number
+          avg_minutes_per_patient: number
+          queue_date: string
+          total_tokens: number
+          updated_at: string
+          waiting_count: number
+        }[]
+      }
       get_month_summary: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           female_count: number
           male_count: number
@@ -336,12 +547,25 @@ export type Database = {
           visit_year: number
         }[]
       }
-      get_patient_lookup_options: { Args: never; Returns: Json }
+      get_patient_lookup_options: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       get_patients_by_date: {
         Args: { end_date?: string; start_date?: string }
         Returns: {
           total_patients: number
           visit_date: string
+        }[]
+      }
+      get_queue_ticket_status: {
+        Args: { _queue_date: string; _token_number: number }
+        Returns: {
+          active_token: number
+          avg_minutes_per_patient: number
+          patients_ahead: number
+          status: string
+          token_number: number
         }[]
       }
       has_role: {

@@ -43,6 +43,13 @@
       "when": 1795787273417,
       "tag": "0005_longitudinal_clinic_visits",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796122976511,
+      "tag": "0006_add_clinic_queue_and_whatsapp_tables",
+      "breakpoints": true
     }
   ]
 }

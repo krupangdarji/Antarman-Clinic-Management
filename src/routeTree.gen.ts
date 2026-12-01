@@ -10,7 +10,9 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DoctorQueueRouteImport } from './routes/doctor-queue'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as QueueRouteImport } from './routes/queue'
 import { Route as ReportsRouteImport } from './routes/reports'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SetupRouteImport } from './routes/setup'
@@ -18,15 +20,27 @@ import { Route as PatientsIndexRouteImport } from './routes/patients/index'
 import { Route as PatientsPatientIdRouteImport } from './routes/patients/$patientId'
 import { Route as PatientsNewRouteImport } from './routes/patients/new'
 import { Route as PatientsPatientIdPrintRouteImport } from './routes/patients/$patientId.print'
+import { Route as ApiPublicJobsDailyFollowupsRouteImport } from './routes/api/public/jobs/daily-followups'
+import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DoctorQueueRoute = DoctorQueueRouteImport.update({
+  id: '/doctor-queue',
+  path: '/doctor-queue',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const QueueRoute = QueueRouteImport.update({
+  id: '/queue',
+  path: '/queue',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReportsRoute = ReportsRouteImport.update({
@@ -64,10 +78,24 @@ const PatientsPatientIdPrintRoute = PatientsPatientIdPrintRouteImport.update({
   path: '/print',
   getParentRoute: () => PatientsPatientIdRoute,
 } as any)
+const ApiPublicJobsDailyFollowupsRoute =
+  ApiPublicJobsDailyFollowupsRouteImport.update({
+    id: '/api/public/jobs/daily-followups',
+    path: '/api/public/jobs/daily-followups',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicWhatsappWebhookRoute =
+  ApiPublicWhatsappWebhookRouteImport.update({
+    id: '/api/public/whatsapp/webhook',
+    path: '/api/public/whatsapp/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/doctor-queue': typeof DoctorQueueRoute
   '/login': typeof LoginRoute
+  '/queue': typeof QueueRoute
   '/reports': typeof ReportsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/setup': typeof SetupRoute
@@ -75,10 +103,14 @@ export interface FileRoutesByFullPath {
   '/patients/new': typeof PatientsNewRoute
   '/patients/': typeof PatientsIndexRoute
   '/patients/$patientId/print': typeof PatientsPatientIdPrintRoute
+  '/api/public/jobs/daily-followups': typeof ApiPublicJobsDailyFollowupsRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/doctor-queue': typeof DoctorQueueRoute
   '/login': typeof LoginRoute
+  '/queue': typeof QueueRoute
   '/reports': typeof ReportsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/setup': typeof SetupRoute
@@ -86,11 +118,15 @@ export interface FileRoutesByTo {
   '/patients/new': typeof PatientsNewRoute
   '/patients': typeof PatientsIndexRoute
   '/patients/$patientId/print': typeof PatientsPatientIdPrintRoute
+  '/api/public/jobs/daily-followups': typeof ApiPublicJobsDailyFollowupsRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/doctor-queue': typeof DoctorQueueRoute
   '/login': typeof LoginRoute
+  '/queue': typeof QueueRoute
   '/reports': typeof ReportsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/setup': typeof SetupRoute
@@ -98,12 +134,16 @@ export interface FileRoutesById {
   '/patients/new': typeof PatientsNewRoute
   '/patients/': typeof PatientsIndexRoute
   '/patients/$patientId/print': typeof PatientsPatientIdPrintRoute
+  '/api/public/jobs/daily-followups': typeof ApiPublicJobsDailyFollowupsRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/doctor-queue'
     | '/login'
+    | '/queue'
     | '/reports'
     | '/reset-password'
     | '/setup'
@@ -111,10 +151,14 @@ export interface FileRouteTypes {
     | '/patients/new'
     | '/patients/'
     | '/patients/$patientId/print'
+    | '/api/public/jobs/daily-followups'
+    | '/api/public/whatsapp/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/doctor-queue'
     | '/login'
+    | '/queue'
     | '/reports'
     | '/reset-password'
     | '/setup'
@@ -122,10 +166,14 @@ export interface FileRouteTypes {
     | '/patients/new'
     | '/patients'
     | '/patients/$patientId/print'
+    | '/api/public/jobs/daily-followups'
+    | '/api/public/whatsapp/webhook'
   id:
     | '__root__'
     | '/'
+    | '/doctor-queue'
     | '/login'
+    | '/queue'
     | '/reports'
     | '/reset-password'
     | '/setup'
@@ -133,17 +181,23 @@ export interface FileRouteTypes {
     | '/patients/new'
     | '/patients/'
     | '/patients/$patientId/print'
+    | '/api/public/jobs/daily-followups'
+    | '/api/public/whatsapp/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DoctorQueueRoute: typeof DoctorQueueRoute
   LoginRoute: typeof LoginRoute
+  QueueRoute: typeof QueueRoute
   ReportsRoute: typeof ReportsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SetupRoute: typeof SetupRoute
   PatientsPatientIdRoute: typeof PatientsPatientIdRouteWithChildren
   PatientsNewRoute: typeof PatientsNewRoute
   PatientsIndexRoute: typeof PatientsIndexRoute
+  ApiPublicJobsDailyFollowupsRoute: typeof ApiPublicJobsDailyFollowupsRoute
+  ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -155,11 +209,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/doctor-queue': {
+      id: '/doctor-queue'
+      path: '/doctor-queue'
+      fullPath: '/doctor-queue'
+      preLoaderRoute: typeof DoctorQueueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/queue': {
+      id: '/queue'
+      path: '/queue'
+      fullPath: '/queue'
+      preLoaderRoute: typeof QueueRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reports': {
@@ -211,6 +279,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PatientsPatientIdPrintRouteImport
       parentRoute: typeof PatientsPatientIdRoute
     }
+    '/api/public/jobs/daily-followups': {
+      id: '/api/public/jobs/daily-followups'
+      path: '/api/public/jobs/daily-followups'
+      fullPath: '/api/public/jobs/daily-followups'
+      preLoaderRoute: typeof ApiPublicJobsDailyFollowupsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/whatsapp/webhook': {
+      id: '/api/public/whatsapp/webhook'
+      path: '/api/public/whatsapp/webhook'
+      fullPath: '/api/public/whatsapp/webhook'
+      preLoaderRoute: typeof ApiPublicWhatsappWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -227,13 +309,17 @@ const PatientsPatientIdRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DoctorQueueRoute: DoctorQueueRoute,
   LoginRoute: LoginRoute,
+  QueueRoute: QueueRoute,
   ReportsRoute: ReportsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SetupRoute: SetupRoute,
   PatientsPatientIdRoute: PatientsPatientIdRouteWithChildren,
   PatientsNewRoute: PatientsNewRoute,
   PatientsIndexRoute: PatientsIndexRoute,
+  ApiPublicJobsDailyFollowupsRoute: ApiPublicJobsDailyFollowupsRoute,
+  ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
