@@ -3,6 +3,21 @@ import { ClinicShell } from "@/components/clinic-shell";
 import { PatientEditor } from "@/components/patient-editor";
 
 export const Route = createFileRoute("/patients/new")({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { appointmentId?: string; name?: string; phone?: string } => {
+    const result: { appointmentId?: string; name?: string; phone?: string } = {};
+    if (typeof search["appointmentId"] === "string" && search["appointmentId"].trim()) {
+      result.appointmentId = search["appointmentId"].trim();
+    }
+    if (typeof search["name"] === "string" && search["name"].trim()) {
+      result.name = search["name"].trim();
+    }
+    if (typeof search["phone"] === "string" && search["phone"].trim()) {
+      result.phone = search["phone"].trim();
+    }
+    return result;
+  },
   head: () => ({
     meta: [
       { title: "New Patient — અંતરમન ક્લિનિક | Antarman Clinic" },
@@ -17,9 +32,14 @@ export const Route = createFileRoute("/patients/new")({
 });
 
 function NewPatientPage() {
+  const { appointmentId, name, phone } = Route.useSearch();
   return (
     <ClinicShell title="New Patient" subtitle="Register a new patient visit record.">
-      <PatientEditor />
+      <PatientEditor
+        {...(appointmentId ? { appointmentId } : {})}
+        {...(name ? { initialName: name } : {})}
+        {...(phone ? { initialPhone: phone } : {})}
+      />
     </ClinicShell>
   );
 }

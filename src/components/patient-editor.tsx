@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { Save, Trash2, Plus, Printer, FileText, ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,7 @@ import { PatientRiskAlert } from "@/components/patient-risk-alert";
 import { DiagnosisPicker } from "@/components/diagnosis-picker";
 import { ClinicDatePicker } from "@/components/clinic-date-picker";
 import { MentalStatusFields } from "@/components/mental-status-fields";
+import { completeAppointmentFollowup } from "@/lib/queue.functions";
 import {
   fetchLookupOptions,
   type LabRow,
@@ -34,18 +36,29 @@ import {
   type PrescriptionRow,
 } from "@/lib/clinic-queries";
 
-export function PatientEditor({ patientId }: { patientId?: number }) {
+export function PatientEditor({
+  patientId,
+  appointmentId,
+  initialName,
+  initialPhone,
+}: {
+  patientId?: number;
+  appointmentId?: string;
+  initialName?: string;
+  initialPhone?: string;
+}) {
   const { user, isStaff } = useAuth();
   const isEdit = typeof patientId === "number";
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const syncQueueFollowupFn = useServerFn(completeAppointmentFollowup);
 
   const [visitDate, setVisitDate] = useState(localDateKey);
-  const [patientName, setPatientName] = useState("");
+  const [patientName, setPatientName] = useState(initialName ?? "");
   const [age, setAge] = useState("");
   const [gender, setGender] = useState("Male");
   const [maritalStatus, setMaritalStatus] = useState("Married");
-  const [cellNo, setCellNo] = useState("");
+  const [cellNo, setCellNo] = useState(initialPhone ?? "");
   const [district, setDistrict] = useState("");
   const [occupation, setOccupation] = useState("");
   const [address, setAddress] = useState("");
@@ -225,6 +238,18 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
         queryClient.invalidateQueries({ queryKey: ["patients-list"] }),
         queryClient.invalidateQueries({ queryKey: ["patient-lookups"] }),
       ]);
+      if (!hasFollowups) {
+        void syncQueueFollowupFn({
+          data: {
+            ...(appointmentId ? { appointmentId } : {}),
+            patientId,
+            ...(payload.cell_no ? { patientPhone: payload.cell_no } : {}),
+            followupDate: payload.next_followup_date,
+          },
+        })
+          .then(() => queryClient.invalidateQueries({ queryKey: ["doctor-queue"] }))
+          .catch(() => undefined);
+      }
       draft.markSaved({ ...snapshot, newRx: "", newGrammage: "", newDosage: "", newDuration: "", newFrequency: "", newMealTiming: "" });
       await Promise.all([queryClient.invalidateQueries({ queryKey: ["recent-patients"] }), queryClient.invalidateQueries({ queryKey: ["followup-summary"] }), queryClient.invalidateQueries({ queryKey: ["report-patient-roster"] }), queryClient.invalidateQueries({ queryKey: ["today-followups"] })]);
       toast.success("Patient record updated.");
@@ -235,6 +260,16 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
         toast.error("Could not create patient: " + error.message);
         return;
       }
+      void syncQueueFollowupFn({
+        data: {
+          ...(appointmentId ? { appointmentId } : {}),
+          patientId: data.id,
+          ...(payload.cell_no ? { patientPhone: payload.cell_no } : {}),
+          followupDate: payload.next_followup_date,
+        },
+      })
+        .then(() => queryClient.invalidateQueries({ queryKey: ["doctor-queue"] }))
+        .catch(() => undefined);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["patients-list"] }),
         queryClient.invalidateQueries({ queryKey: ["patient-lookups"] }),
@@ -369,7 +404,12 @@ export function PatientEditor({ patientId }: { patientId?: number }) {
   return (
     <div className="space-y-6">
       <PatientRiskAlert flag={patient?.risk_flag || riskFlag} />
-      {patient && <PatientVisitHistory patient={patient} />}
+      {patient && (
+        <PatientVisitHistory
+          patient={patient}
+          {...(appointmentId ? { appointmentId } : {})}
+        />
+      )}
       {draft.recoverable && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-primary bg-accent p-4"><span className="font-medium">Restore unsaved draft</span><div className="flex gap-2"><Button type="button" onClick={() => { if (draft.recoverable) restoreDraft(draft.recoverable); }}>Restore draft</Button><Button type="button" variant="outline" onClick={draft.discard}>Discard</Button></div></div>}
       {draft.status && <p role="status" className="text-xs text-muted-foreground">{draft.status}</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">

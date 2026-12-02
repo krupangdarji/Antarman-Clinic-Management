@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as BookSlotRouteImport } from './routes/book-slot'
 import { Route as DoctorQueueRouteImport } from './routes/doctor-queue'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as QueueRouteImport } from './routes/queue'
@@ -26,6 +27,11 @@ import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/publi
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BookSlotRoute = BookSlotRouteImport.update({
+  id: '/book-slot',
+  path: '/book-slot',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DoctorQueueRoute = DoctorQueueRouteImport.update({
@@ -93,6 +99,7 @@ const ApiPublicWhatsappWebhookRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/book-slot': typeof BookSlotRoute
   '/doctor-queue': typeof DoctorQueueRoute
   '/login': typeof LoginRoute
   '/queue': typeof QueueRoute
@@ -108,6 +115,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/book-slot': typeof BookSlotRoute
   '/doctor-queue': typeof DoctorQueueRoute
   '/login': typeof LoginRoute
   '/queue': typeof QueueRoute
@@ -124,6 +132,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/book-slot': typeof BookSlotRoute
   '/doctor-queue': typeof DoctorQueueRoute
   '/login': typeof LoginRoute
   '/queue': typeof QueueRoute
@@ -141,6 +150,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/book-slot'
     | '/doctor-queue'
     | '/login'
     | '/queue'
@@ -156,6 +166,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/book-slot'
     | '/doctor-queue'
     | '/login'
     | '/queue'
@@ -171,6 +182,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/book-slot'
     | '/doctor-queue'
     | '/login'
     | '/queue'
@@ -187,6 +199,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  BookSlotRoute: typeof BookSlotRoute
   DoctorQueueRoute: typeof DoctorQueueRoute
   LoginRoute: typeof LoginRoute
   QueueRoute: typeof QueueRoute
@@ -207,6 +220,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/book-slot': {
+      id: '/book-slot'
+      path: '/book-slot'
+      fullPath: '/book-slot'
+      preLoaderRoute: typeof BookSlotRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/doctor-queue': {
@@ -309,6 +329,7 @@ const PatientsPatientIdRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  BookSlotRoute: BookSlotRoute,
   DoctorQueueRoute: DoctorQueueRoute,
   LoginRoute: LoginRoute,
   QueueRoute: QueueRoute,

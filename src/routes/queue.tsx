@@ -14,11 +14,9 @@ import { fetchClinicBranding } from "@/lib/clinic-queries";
 import { bookQueueToken } from "@/lib/queue.functions";
 
 export const Route = createFileRoute("/queue")({
-  validateSearch: (search: Record<string, unknown>) => {
+  validateSearch: (search: Record<string, unknown>): { token?: number } => {
     const raw = Number(search["token"]);
-    return {
-      token: Number.isInteger(raw) && raw > 0 ? raw : undefined,
-    };
+    return Number.isInteger(raw) && raw > 0 ? { token: raw } : {};
   },
   head: () => ({
     meta: [
@@ -72,7 +70,7 @@ function PublicQueuePage() {
         data: {
           patientName,
           whatsappNumber,
-          originUrl: typeof window !== "undefined" ? window.location.origin : undefined,
+          ...(typeof window !== "undefined" ? { originUrl: window.location.origin } : {}),
         },
       });
       setBookedToken({

@@ -15,16 +15,12 @@ export const Route = createFileRoute("/api/public/whatsapp/webhook")({
 
         let verifiedBody: string;
         try {
-          const verified = await verifyWebhookRequest(request, {
+          const verified = await verifyWebhookRequest({
+            req: request,
             secret,
             maxBodyBytes: MAX_WEBHOOK_BODY_BYTES,
           });
-          verifiedBody =
-            typeof verified === "string"
-              ? verified
-              : typeof (verified as { rawBody?: unknown })?.rawBody === "string"
-                ? (verified as { rawBody: string }).rawBody
-                : JSON.stringify(verified);
+          verifiedBody = verified.body;
         } catch (err) {
           console.error("WhatsApp webhook signature verification failed:", err);
           return new Response("Invalid webhook signature", { status: 401 });
@@ -38,9 +34,13 @@ export const Route = createFileRoute("/api/public/whatsapp/webhook")({
           });
         }
 
-        let payload: Json;
+        let payload: NonNullable<Json>;
         try {
-          payload = JSON.parse(verifiedBody) as Json;
+          const parsed = JSON.parse(verifiedBody) as Json;
+          if (parsed === null) {
+            return new Response("Payload must be a JSON object", { status: 400 });
+          }
+          payload = parsed;
         } catch {
           return new Response("Invalid JSON payload", { status: 400 });
         }

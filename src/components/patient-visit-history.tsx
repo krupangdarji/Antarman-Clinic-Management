@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { Plus, Copy, Printer, Trash2, Save, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -20,11 +21,19 @@ import { FREQUENCIES, MEAL_TIMINGS, RISK_FLAGS, parseMse, type MentalStatusExam 
 import { localDateKey } from "@/lib/dashboard";
 import { useAuth } from "@/lib/auth-context";
 import { supabase } from "@/integrations/supabase/client";
+import { completeAppointmentFollowup } from "@/lib/queue.functions";
 
 const emptyMedicine = (): VisitMedicine => ({ prescription: "", grammage: "", dosage: "", duration: "", dosing_frequency: "", meal_timing: "" });
-export function PatientVisitHistory({ patient }: { patient: PatientRow }) {
+export function PatientVisitHistory({
+  patient,
+  appointmentId,
+}: {
+  patient: PatientRow;
+  appointmentId?: string;
+}) {
   const { user, isStaff } = useAuth();
   const cache = useQueryClient();
+  const syncQueueFollowupFn = useServerFn(completeAppointmentFollowup);
   const visits = useQuery({ queryKey: ["patient-visits", user?.id, patient.id], queryFn: () => fetchPatientVisits(patient.id), enabled: isStaff });
   const setup = useQuery({ queryKey: ["clinic-setup", user?.id, isStaff], queryFn: fetchClinicSetup });
   const [open, setOpen] = useState(false);
@@ -53,6 +62,16 @@ export function PatientVisitHistory({ patient }: { patient: PatientRow }) {
     const { error } = await supabase.from("patient_visits").insert(parsed.data);
     setSaving(false);
     if (error) { toast.error("Visit could not be saved: " + error.message); return; }
+    void syncQueueFollowupFn({
+      data: {
+        ...(appointmentId ? { appointmentId } : {}),
+        patientId: patient.id,
+        ...(patient.cell_no ? { patientPhone: patient.cell_no } : {}),
+        followupDate: parsed.data.next_followup_date,
+      },
+    })
+      .then(() => cache.invalidateQueries({ queryKey: ["doctor-queue"] }))
+      .catch(() => undefined);
     await Promise.all(["patient-visits", "patient", "patients-list", "recent-patients", "followup-summary", "visited-today", "today-followups", "patient-share-document"].map((key) => cache.invalidateQueries({ queryKey: [key] })));
     setOpen(false); setComplaints(""); setHistory(""); setDiagnosis(""); setSecondary(""); setMse({}); setRisk("None"); setFollowup(""); setLabs(""); setMedicines([]);
     toast.success("Follow-up visit saved. Previous visits remain unchanged.");

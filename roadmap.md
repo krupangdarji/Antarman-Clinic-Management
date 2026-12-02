@@ -1,10 +1,10 @@
 # Tasks
-- [ ] Add Clinic Queue Management (`/queue` token booking + live tracker, `/doctor-queue` staff control + 15-min turn alert, prescription follow-up hook, WhatsApp webhook & daily 9:00 AM IST cron).
-- [ ] Add visitor Google Calendar free-slot booking with Google Meet invite link (requires connecting Google Calendar).
+- [x] Add Clinic Queue Management (`/queue` token booking + live tracker, `/doctor-queue` staff control + 15-min turn alert, prescription follow-up hook, WhatsApp webhook & daily 9:00 AM IST cron).
+- [x] Add visitor Google Calendar free-slot booking with Google Meet invite link (`/book-slot`, connected to Google Calendar).
 - [x] Upgrade MSE presets, clinical findings, subjective mood, notes, and single-choice selectors; verify saving, restoration, follow-up controls, and mobile layout with a temporary staff account.
-- [ ] Delete the existing record and reset numbering — user confirmed deletion.
-- [ ] Apply Antarman Gujarati branding, optional registration number, and safe logo fallback.
-- [ ] Add separate visit records, follow-up recording, copy-last prescription, and per-visit printing/sharing.
+- [x] Delete the existing record and reset numbering — user confirmed deletion.
+- [x] Apply Antarman Gujarati branding, optional registration number, and safe logo fallback.
+- [x] Add separate visit records, follow-up recording, copy-last prescription, and per-visit printing/sharing.
 - [ ] Add visited-today and follow-up dashboard links with automatic patient filters.
 - [ ] Verify visit preservation, filters, PDF sharing, access rules, and mobile layout.
 - [x] Add 2-1-1, 0-1-0, 0-0-2, and 1/2-0-0 dosing options, persistence, and Gujarati instructions.

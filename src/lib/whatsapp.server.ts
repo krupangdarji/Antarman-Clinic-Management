@@ -1,7 +1,7 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { CLINIC_TITLE } from "@/lib/clinic-brand";
 import { dailyFollowupReminderText, istTodayDateKey } from "@/lib/queue";
-import type { Json } from "@/integrations/supabase/types";
+import type { Database, Json } from "@/integrations/supabase/types";
 
 const WHATSAPP_GATEWAY_URL = "https://connector-gateway.lovable.dev/whatsapp";
 
@@ -228,19 +228,19 @@ export async function processWebhookEventRow(row: {
     const providerTime = toProviderIsoTime(st.timestamp);
     const currentRank = STATUS_RANK[msg.status] ?? 0;
     const incomingRank = STATUS_RANK[st.status] ?? -1;
-    const patch: Record<string, unknown> = {};
+    const patch: Database["public"]["Tables"]["whatsapp_outbound_messages"]["Update"] = {};
 
     if (incomingRank > currentRank && ["sent", "delivered", "read", "failed"].includes(st.status)) {
-      patch["status"] = st.status;
+      patch.status = st.status;
     }
-    if (st.status === "sent" && !msg.sent_at && providerTime) patch["sent_at"] = providerTime;
+    if (st.status === "sent" && !msg.sent_at && providerTime) patch.sent_at = providerTime;
     if (st.status === "delivered" && !msg.delivered_at && providerTime) {
-      patch["delivered_at"] = providerTime;
+      patch.delivered_at = providerTime;
     }
-    if (st.status === "read" && !msg.read_at && providerTime) patch["read_at"] = providerTime;
+    if (st.status === "read" && !msg.read_at && providerTime) patch.read_at = providerTime;
     if (st.status === "failed") {
-      if (!msg.failed_at && providerTime) patch["failed_at"] = providerTime;
-      if (st.errors) patch["provider_errors"] = st.errors;
+      if (!msg.failed_at && providerTime) patch.failed_at = providerTime;
+      if (st.errors) patch.provider_errors = st.errors;
     }
 
     if (Object.keys(patch).length > 0) {

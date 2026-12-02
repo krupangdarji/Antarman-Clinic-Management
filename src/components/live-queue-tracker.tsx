@@ -16,7 +16,7 @@ export function LiveQueueTracker({ tokenNumber }: { tokenNumber?: number | undef
     queryKey,
     queryFn: () =>
       fetchStatus({
-        data: tokenNumber ? { tokenNumber } : undefined,
+        data: tokenNumber ? { tokenNumber } : {},
       }),
     staleTime: 10_000,
   });
@@ -69,7 +69,7 @@ export function LiveQueueTracker({ tokenNumber }: { tokenNumber?: number | undef
           <Skeleton className="h-20 w-full" />
           <Skeleton className="h-20 w-full" />
         </div>
-      ) : statusQuery.isError ? (
+      ) : statusQuery.isError || !data ? (
         <p className="mt-4 text-sm text-destructive">
           Unable to load live queue status right now.
         </p>

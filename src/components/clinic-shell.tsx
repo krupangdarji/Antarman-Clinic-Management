@@ -14,6 +14,7 @@ import {
   ShieldAlert,
   RefreshCw,
   Stethoscope,
+  ListOrdered,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/lib/auth-context";
@@ -22,6 +23,7 @@ import { fetchClinicSetup } from "@/lib/clinic-queries";
 const NAV_ITEMS = [
   { to: "/", label: "Main Menu", icon: LayoutDashboard },
   { to: "/patients", label: "Patients", icon: Users },
+  { to: "/doctor-queue", label: "Queue", icon: ListOrdered },
   { to: "/reports", label: "Reports", icon: FileBarChart2 },
   { to: "/setup", label: "Clinic Setup", icon: Settings },
 ] as const;
