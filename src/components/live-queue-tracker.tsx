@@ -1,14 +1,11 @@
-import { useEffect } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Activity, Clock, Users } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
 import { getLiveQueueStatus } from "@/lib/queue.functions";
 import { calculateEstimatedWaitMinutes } from "@/lib/queue";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function LiveQueueTracker({ tokenNumber }: { tokenNumber?: number | undefined }) {
-  const queryClient = useQueryClient();
   const fetchStatus = useServerFn(getLiveQueueStatus);
 
   const queryKey = ["live-queue-status", tokenNumber ?? null];
@@ -18,30 +15,10 @@ export function LiveQueueTracker({ tokenNumber }: { tokenNumber?: number | undef
       fetchStatus({
         data: tokenNumber ? { tokenNumber } : {},
       }),
-    staleTime: 10_000,
+    staleTime: 5_000,
+    refetchInterval: 10_000,
+    refetchIntervalInBackground: false,
   });
-
-  useEffect(() => {
-    const channel = supabase
-      .channel(`clinic-status-${Math.random().toString(36).slice(2)}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "clinic_status",
-          filter: "id=eq.1",
-        },
-        () => {
-          void queryClient.invalidateQueries({ queryKey: ["live-queue-status"] });
-        },
-      )
-      .subscribe();
-
-    return () => {
-      void supabase.removeChannel(channel);
-    };
-  }, [queryClient]);
 
   const data = statusQuery.data;
   const patientsAhead = data?.ticket ? data.ticket.patientsAhead : (data?.waitingCount ?? 0);

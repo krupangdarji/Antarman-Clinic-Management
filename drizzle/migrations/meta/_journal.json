@@ -50,6 +50,13 @@
       "when": 1796122976511,
       "tag": "0006_add_clinic_queue_and_whatsapp_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796185841938,
+      "tag": "0007_restrict_clinic_status_select_to_staff",
+      "breakpoints": true
     }
   ]
 }
