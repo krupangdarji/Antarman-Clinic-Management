@@ -3,6 +3,13 @@
 ### Developed by a Doctor, for Doctors.
 
 **Go Digital. Go Paperless.**
+<p align="center">
+  <a href="https://meditrack-clinic-bridge.lovable.app">
+    <img src="antarman-poster.png"
+         alt="Antarman Clinic – Digital Clinic Management"
+         width="650">
+  </a>
+</p>
 
 A web-based clinic management platform specially designed for psychiatry practice and also suitable for MBBS doctors and general practitioners who wish to transition from traditional handwritten prescriptions and physical patient records to digital clinical practice.
 
