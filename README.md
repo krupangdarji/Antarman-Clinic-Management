@@ -142,13 +142,13 @@ Antarman Clinic aims to:
 Clone the repository:
 
 ```bash
-git clone https://github.com/krupangdarji/Clinic-Management-By-Dr.-Krupang-Darji.git
+git clone https://github.com/krupangdarji/Antarman-Clinic-Management
 ```
 
 Navigate to the project directory:
 
 ```bash
-cd Clinic-Management-By-Dr.-Krupang-Darji
+cd Antarman-Clinic-Management
 ```
 
 Install dependencies:
