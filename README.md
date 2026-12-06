@@ -1,26 +1,210 @@
-# Clinic- Management By Dr. Krupang Darji
+# 🧠 અંતરમન ક્લિનિક | Antarman Clinic
 
-/skill:migrate-external-project Source: code archive. Migrate the attached project into Lovable.
+### Developed by a Doctor, for Doctors.
 
-This project was built with [Lovable](https://lovable.dev).
+**Go Digital. Go Paperless.**
 
-**Live app**: [https://meditrack-clinic-bridge.lovable.app](https://clinic-management-by-dr-krupang.lovable.app)
+A web-based clinic management platform specially designed for psychiatry practice and also suitable for MBBS doctors and general practitioners who wish to transition from traditional handwritten prescriptions and physical patient records to digital clinical practice.
 
-## Build with Lovable
+---
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/42b3d8cd-70c6-4afc-9056-3ae9a54ef1e0).
+## 🎂 Chapter 28 — A New Beginning
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+Antarman Clinic represents a personal milestone, introduced on my 28th birthday.
 
-## Development
+As a psychiatrist with a keen interest in technology, I wanted to create a platform that addresses the practical challenges doctors face in their everyday clinical practice.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+The vision is simple:
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+**Less Paperwork. More Patient Care.**
+
+---
+
+## 🌐 Live Application
+
+[Launch Antarman Clinic](https://meditrack-clinic-bridge.lovable.app)
+
+---
+
+## 🎯 Who Is This Platform For?
+
+- Psychiatrists
+- MBBS doctors
+- General practitioners
+- Independent medical practitioners
+- Mental health clinics
+- Doctors transitioning towards paperless practice
+
+---
+
+## ✨ Key Features
+
+### 📝 Digital Prescriptions
+
+- Create digital medical prescriptions.
+- Generate patient-friendly medication directions.
+- Prepare customised printable prescriptions.
+- Personalise prescriptions with your clinic letterhead and professional credentials.
+
+### 📲 WhatsApp Prescription Sharing
+
+- Generate prescriptions digitally.
+- Share prescriptions directly through WhatsApp using the patient's mobile number.
+- Reduce dependence on handwritten prescriptions and physical copies.
+
+### 📂 Electronic Patient Records
+
+- Register new patients.
+- Search existing patient records.
+- Maintain clinical and treatment history.
+- Review previous consultations.
+- Organise patient information in one place.
+
+### 🧠 Psychiatry-Oriented Clinical Documentation
+
+- Designed with psychiatric outpatient workflows in mind.
+- Record clinical history and diagnoses.
+- Document treatment plans.
+- Monitor patient risk flags.
+- Maintain longitudinal psychiatric records.
+
+### 🧪 Laboratory Investigations
+
+- Record laboratory investigations.
+- Maintain investigation history.
+- Review available investigation records during follow-up consultations.
+
+### 📅 Follow-up Management
+
+- Track scheduled follow-ups.
+- Identify follow-ups due today.
+- Monitor overdue follow-ups.
+- Manage ongoing patient care.
+
+### 📊 Clinical Dashboard and Reports
+
+- Total patient statistics.
+- District-wise patient summaries.
+- Month-wise patient summaries.
+- Date-wise patient reports.
+- Recent patient records.
+- Follow-up statistics.
+
+### 🏥 Customisable Clinic Setup
+
+- Doctor's name and qualifications.
+- Medical registration number.
+- Clinic name and address.
+- Clinic logo.
+- Appointment contact number.
+- Customised prescription letterhead.
+
+### 🔒 Privacy-Oriented Features
+
+- User authentication.
+- Staff-based access controls.
+- Dashboard diagnosis privacy mode.
+- Restricted access to selected clinical information.
+
+---
+
+## 💡 Project Vision
+
+Antarman Clinic aims to:
+
+- Reduce unnecessary paperwork.
+- Simplify prescription writing.
+- Improve clinical record organisation.
+- Support continuity of patient care.
+- Make digital clinical workflows more accessible.
+- Help doctors spend more time with patients and less time managing paperwork.
+
+---
+
+## 🛠️ Technology Stack
+
+- React
+- TypeScript
+- TanStack Router
+- TanStack Query
+- Supabase
+- PostgreSQL
+- Drizzle ORM
+- Tailwind CSS
+- Lucide Icons
+- Vite
+- Lovable
+
+---
+
+## 🚀 Local Development
+
+Clone the repository:
+
+```bash
+git clone https://github.com/krupangdarji/Clinic-Management-By-Dr.-Krupang-Darji.git
+```
+
+Navigate to the project directory:
+
+```bash
+cd Clinic-Management-By-Dr.-Krupang-Darji
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
+
+Appropriate environment variables and database configuration are required for full functionality.
+
+---
+
+## 👨‍⚕️ About the Creator
+
+**Dr. Krupang Darji**
+
+MD Psychiatry
+
+Psychiatrist | Researcher | Healthcare Technology Enthusiast
+
+Antarman Clinic is an initiative combining clinical experience, medical knowledge and an interest in technology to simplify everyday clinical practice.
+
+Developed with the assistance of modern AI-powered development tools, including Lovable.
+
+---
+
+## 🤝 Feedback and Contributions
+
+Feedback, suggestions and feature requests from doctors, healthcare professionals and developers are welcome.
+
+Please use the GitHub Issues section to report bugs or suggest improvements.
+
+---
+
+## ⚠️ Disclaimer
+
+This project is a clinical workflow and documentation tool. It is not a substitute for professional medical judgment.
+
+All prescriptions, medication directions, diagnoses and treatment decisions must be reviewed and authorised by a qualified medical practitioner.
+
+Users are responsible for ensuring appropriate patient consent, confidentiality, data protection and compliance with applicable healthcare regulations.
+
+The platform is under active development and should undergo appropriate security and clinical workflow validation before being used with real patient information.
+
+---
+
+### ❤️ Medicine Meets Technology
+
+**Developed by a Doctor, for Doctors.**
+
+**Less Paperwork. More Patient Care.**
+
+© 2026 Dr. Krupang Darji | Antarman Clinic
